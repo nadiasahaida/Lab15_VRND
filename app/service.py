@@ -7,11 +7,12 @@ from . import context as C
 from .graph_store import GraphService, LocalGraph, Neo4jGraph, display
 from .vector_store import VectorStore
 from .llm import make_llm
+from . import retrieval as R
 
 
 class Deps:
-    def __init__(self, settings, vector, graph, llm):
-        self.settings, self.vector, self.graph, self.llm = settings, vector, graph, llm
+    def __init__(self, settings, vector, graph, llm, reranker=None):
+        self.settings, self.vector, self.graph, self.llm, self.reranker = settings, vector, graph, llm, reranker
 
     @classmethod
     def build(cls, s: Settings):
@@ -22,11 +23,16 @@ class Deps:
         if s.graph_backend == "off": graph = None
         elif s.graph_backend == "local": graph = GraphService(LocalGraph(s.data_dir), aliases)
         else: graph = GraphService(Neo4jGraph(s.neo4j_uri, s.neo4j_user, s.neo4j_password, s.neo4j_timeout_s), aliases)
-        return cls(s, vector, graph, make_llm(s))
+        rr = None
+        if s.retrieval_mode in ("rerank", "decomp_rerank"):          # реранкер потрібен лише в цих режимах (ЛР15)
+            from .reranker import make_reranker
+            rr = make_reranker(s)
+        return cls(s, vector, graph, make_llm(s), rr)
 
 
 def vector_context(deps, q, k):
-    return deps.vector.vector_context(q, k)
+    s = deps.settings
+    return R.retrieve(deps.vector, q, k, s.retrieval_mode, deps.reranker, s.rerank_candidates)[0]
 
 
 def graph_context(deps, q, depth):
