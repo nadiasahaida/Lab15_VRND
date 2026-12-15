@@ -16,6 +16,14 @@ SYSTEM_PROMPT = """Ти — помічник, який відповідає на
 Якщо даних недостатньо: {"answer": "Недостатньо даних", "citations": []}"""
 
 
+SYSTEM_PROMPT_P2 = SYSTEM_PROMPT.replace("Формат відповіді — лише JSON", """8. Перед відповіддю подумки перевір кожне твердження: воно має посилання [id], а цитата — дослівно міститься в цьому фрагменті.
+9. Питання може мати дві частини. Відповідай на кожну частину, що підтверджена контекстом. Якщо підтверджена лише одна частина — дай відповідь про неї і додай: «Для іншої частини питання даних недостатньо». Рівно «Недостатньо даних» — лише коли не підтверджена жодна частина.
+10. Не використовуй знань поза контекстом, навіть якщо вони здаються очевидними.
+Приклад. Питання: «Яке значення HU має вода і чим вимірюють дозу в УЗД?» Контекст містить лише [D01-S02] «Вода має значення 0 HU». Відповідь: {"answer": "Вода має 0 HU [D01-S02]. Для іншої частини питання даних недостатньо.", "citations": [{"id": "D01-S02", "quote": "Вода має значення 0 HU"}]}
+Формат відповіді — лише JSON""")
+PROMPTS = {"p1": SYSTEM_PROMPT, "p2": SYSTEM_PROMPT_P2}
+
+
 def approx_tokens(text):
     """Груба оцінка кількості токенів (≈ 3 символи на токен для української). Точні лічильники повертає LLM."""
     return max(1, math.ceil(len(text) / 3))
@@ -89,11 +97,11 @@ def merge_context(chunks, facts, max_tokens=1500, graph_share=0.4):
     return used_c, used_f, stats
 
 
-def build_messages(question, chunks, facts):
+def build_messages(question, chunks, facts, prompt_version="p1"):
     frag = "\n\n".join(f"[{c['id']}] (документ: {c['title']}; розділ: {c['section']})\n{c['text']}" for c in chunks) or "(порожньо)"
     gr = "\n".join(f"[{f['id']}] {f['text']}" for f in facts) or "(порожньо)"
     user = f"Фрагменти:\n{frag}\n\nЗв'язки графа:\n{gr}\n\nПитання: {question}"
-    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": PROMPTS.get(prompt_version, SYSTEM_PROMPT)}, {"role": "user", "content": user}]
 
 
 def parse_json(raw):

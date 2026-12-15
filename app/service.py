@@ -8,6 +8,7 @@ from .graph_store import GraphService, LocalGraph, Neo4jGraph, display
 from .vector_store import VectorStore
 from .llm import make_llm
 from . import retrieval as R
+from . import guardrails as GR
 
 
 class Deps:
@@ -57,15 +58,29 @@ def answer_question(deps: Deps, req, request_id):
         t_g = (time.time() - t) * 1000
     facts = C.graph_facts(gc)
     used_c, used_f, stats = C.merge_context(chunks, facts, s.max_context_tokens, s.graph_share)
-    messages = C.build_messages(req.question, used_c, used_f)
-    # 3) LLM
-    t = time.time(); raw, n_in, n_out = deps.llm.chat(messages); t_llm = (time.time() - t) * 1000
+    messages = C.build_messages(req.question, used_c, used_f, s.prompt_version)
+    # 3) LLM (+ перевірка відповіді й одне виправлення, ЛР15)
+    import re
+    t = time.time(); raw, n_in, n_out = deps.llm.chat(messages); t_llm = (time.time() - t) * 1000; calls = 1; repairs = 0
     obj = C.parse_json(raw); ans = (obj or {}).get("answer") or raw.strip()[:1000]
-    if obj is None: warnings.append("Модель повернула не-JSON; показано сирий текст, цитати не перевірено")
     cits = C.check_citations(obj, used_c, used_f)
+    if s.verify_output:
+        c_ids, f_ids = {c["id"] for c in used_c}, {f["id"] for f in used_f}
+        issues = GR.validate_output(obj, cits, c_ids, f_ids, ans)
+        while issues and calls < GR.MAX_LLM_CALLS:
+            msgs2 = messages + [{"role": "assistant", "content": raw}, {"role": "user", "content": GR.repair_message(issues)}]
+            t = time.time(); raw, a, b = deps.llm.chat(msgs2); t_llm += (time.time() - t) * 1000; n_in += a; n_out += b; calls += 1; repairs += 1
+            obj = C.parse_json(raw); ans = (obj or {}).get("answer") or raw.strip()[:1000]
+            cits = C.check_citations(obj, used_c, used_f)
+            issues = GR.validate_output(obj, cits, c_ids, f_ids, ans)
+        if repairs: warnings.append("Відповідь виправлено після перевірки цитат")
+        if issues:                                   # навіть після виправлення цитати не підтверджені -> безпечна відмова
+            cits = [c for c in cits if c["status"] in ("exact", "fuzzy", "graph")]
+            if not cits and not C.is_refusal(ans):
+                ans = GR.REFUSAL_TEXT; warnings.append("Відповідь не підтверджена цитатами; замінено на відмову")
+    if obj is None: warnings.append("Модель повернула не-JSON; показано сирий текст, цитати не перевірено")
     cited = {c["id"] for c in cits}
     # якщо відповідь містить посилання [Gn]/[Dn-Sn] поза списком citations — теж вважаємо цитованими
-    import re
     cited |= set(re.findall(r"\[((?:D\d+-S\d+)|(?:G\d+))\]", ans))
     used_fact_ids = {f["id"] for f in used_f}
     sources = [{**{k: c[k] for k in ("id", "doc", "title", "section", "page", "lang", "score", "text")}, "cited": c["id"] in cited}
@@ -85,5 +100,5 @@ def answer_question(deps: Deps, req, request_id):
                   "facts": [f"[{f['id']}] {f['text']}" for f in used_f], "used": bool(used_f), "degraded": degraded},
         "usage": {"tokens_in": n_in, "tokens_out": n_out, "duration_ms": int((time.time() - t0) * 1000),
                   "t_vector_ms": int(t_vec), "t_graph_ms": int(t_g), "t_llm_ms": int(t_llm)},
-        "warnings": warnings, "_stats": stats,
+        "warnings": warnings, "_stats": {**stats, "llm_calls": calls, "repairs": repairs},
     }
