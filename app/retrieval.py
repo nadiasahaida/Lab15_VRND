@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Покращення 1 (ЛР15): розбиття складного питання на підпитання + злиття списків за RRF (+ необов'язковий реранкер).
-Режими: dense (як у ЛР12), rerank (конфігурація B із ЛР13), decomp_rrf, decomp_rerank."""
+"""Покращення 1 (ЛР15). Режими пошуку:
+ dense — як у ЛР12; rerank — конфігурація B із ЛР13;
+ bilingual_rrf — питання + його англійський переклад, списки зливаються за RRF;
+ bilingual_rerank — кандидати з обох запитів, реранкер оцінює їх за ОРИГІНАЛЬНИМ питанням;
+ decomp_rrf / decomp_rerank — розбиття складного питання на підпитання (експеримент ЛР15: гіпотезу спростовано, у релізі не використовується)."""
 import re
 
 _INT = r"(?:як\w*|що|чи|чому|де|коли|чим|скільки|кому|кого|навіщо|how|what|which|why|when|where|who)"
@@ -38,12 +41,24 @@ def _rerank(rr, q, cand):
     return [{**cand[i], "score": round(sc[i], 4)} for i in order]
 
 
-def retrieve(vs, q, k=4, mode="dense", rr=None, n_cand=20):
+def retrieve(vs, q, k=4, mode="dense", rr=None, n_cand=20, tr=None):
     """Повертає (фрагменти, інформація про підпитання)."""
     if mode == "dense":
         return _tag(vs.vector_context(q, k)), [q]
     if mode == "rerank":
         return _rerank(rr, q, vs.vector_context(q, n_cand))[:k], [q]
+    if mode in ("bilingual_rrf", "bilingual_rerank"):
+        from .translate import is_ukrainian
+        en = tr(q) if (tr is not None and is_ukrainian(q)) else None
+        if not en or en.strip().lower() == q.strip().lower():       # англомовне питання: окремий переклад не потрібен
+            return (_rerank(rr, q, vs.vector_context(q, n_cand))[:k] if mode == "bilingual_rerank" else _tag(vs.vector_context(q, k))), [q]
+        a, b = _tag(vs.vector_context(q, n_cand)), _tag(vs.vector_context(en, n_cand))
+        if mode == "bilingual_rrf":
+            return rrf([a, b])[:k], [q, en]
+        seen, cand = set(), []
+        for c in a + b:                                             # об'єднання без дублів
+            if c["id"] not in seen: seen.add(c["id"]); cand.append(c)
+        return _rerank(rr, q, cand)[:k], [q, en]
     subs = decompose(q); queries = [q] + subs if len(subs) > 1 else [q]
     lists = []
     for qq in queries:

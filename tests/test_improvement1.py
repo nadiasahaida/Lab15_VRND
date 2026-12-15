@@ -40,3 +40,17 @@ def test_holdout_has_valid_chunks():
     for l in open("golden/golden_v1_1_holdout.jsonl", encoding="utf-8"):
         g = json.loads(l)
         assert set(g["relevant_chunks"]) <= ids and g["version"] == "v1.1-holdout"
+
+
+def test_bilingual_modes_add_translated_candidates():
+    from conftest import make_settings
+    from app.vector_store import VectorStore
+    from app.reranker import StubReranker
+    from app.translate import StubTranslator, is_ukrainian
+    s = make_settings(); vs = VectorStore(s.data_dir, s); rr, tr = StubReranker(), StubTranslator()
+    assert is_ukrainian("Як Grad-CAM будує теплову карту?") and not is_ukrainian("How does Grad-CAM build a heat map?")
+    for mode in ("bilingual_rrf", "bilingual_rerank"):
+        got, qs = retrieve(vs, "Як федеративне навчання захищає приватність?", 4, mode, rr, 20, tr)
+        assert len(got) == 4 and len({c["id"] for c in got}) == 4 and len(qs) == 2 and "federated" in qs[1]
+    got, qs = retrieve(vs, "How does federated learning protect privacy?", 4, "bilingual_rrf", rr, 20, tr)
+    assert len(qs) == 1                                          # англомовне питання не перекладається

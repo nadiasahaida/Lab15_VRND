@@ -31,7 +31,9 @@ class Settings:
     emb_model: str = "intfloat/multilingual-e5-small"
     # --- контекст і межі ---
     top_k: int = 4
-    retrieval_mode: str = "dense"      # dense | rerank | decomp_rrf | decomp_rerank (ЛР15)
+    retrieval_mode: str = "dense"      # dense | rerank | bilingual_rrf | bilingual_rerank | decomp_* (ЛР15)
+    translate_backend: str = "marian"  # marian | stub
+    translate_model: str = "Helsinki-NLP/opus-mt-uk-en"
     rerank_backend: str = "ce"         # ce | stub
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
     rerank_candidates: int = 20

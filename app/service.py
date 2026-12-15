@@ -12,8 +12,8 @@ from . import guardrails as GR
 
 
 class Deps:
-    def __init__(self, settings, vector, graph, llm, reranker=None):
-        self.settings, self.vector, self.graph, self.llm, self.reranker = settings, vector, graph, llm, reranker
+    def __init__(self, settings, vector, graph, llm, reranker=None, translator=None):
+        self.settings, self.vector, self.graph, self.llm, self.reranker, self.translator = settings, vector, graph, llm, reranker, translator
 
     @classmethod
     def build(cls, s: Settings):
@@ -25,15 +25,19 @@ class Deps:
         elif s.graph_backend == "local": graph = GraphService(LocalGraph(s.data_dir), aliases)
         else: graph = GraphService(Neo4jGraph(s.neo4j_uri, s.neo4j_user, s.neo4j_password, s.neo4j_timeout_s), aliases)
         rr = None
-        if s.retrieval_mode in ("rerank", "decomp_rerank"):          # реранкер потрібен лише в цих режимах (ЛР15)
+        if s.retrieval_mode in ("rerank", "decomp_rerank", "bilingual_rerank"):    # реранкер потрібен лише в цих режимах (ЛР15)
             from .reranker import make_reranker
             rr = make_reranker(s)
-        return cls(s, vector, graph, make_llm(s), rr)
+        tr = None
+        if s.retrieval_mode.startswith("bilingual"):
+            from .translate import make_translator
+            tr = make_translator(s)
+        return cls(s, vector, graph, make_llm(s), rr, tr)
 
 
 def vector_context(deps, q, k):
     s = deps.settings
-    return R.retrieve(deps.vector, q, k, s.retrieval_mode, deps.reranker, s.rerank_candidates)[0]
+    return R.retrieve(deps.vector, q, k, s.retrieval_mode, deps.reranker, s.rerank_candidates, deps.translator)[0]
 
 
 def graph_context(deps, q, depth):

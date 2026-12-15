@@ -8,9 +8,11 @@ from app.config import Settings
 from app.vector_store import VectorStore
 from app.reranker import make_reranker
 from app.retrieval import retrieve, decompose
+from app.translate import make_translator
 
 MODES = {"A: dense (baseline)": ("dense", 4), "B: dense20+rerank": ("rerank", 4),
-         "D: розбиття+RRF": ("decomp_rrf", 4), "DR: розбиття+rerank+RRF": ("decomp_rerank", 4)}
+         "BI: двомовний+RRF": ("bilingual_rrf", 4), "BIR: двомовний+rerank": ("bilingual_rerank", 4)}
+if os.getenv("EVAL_DECOMP"): MODES.update({"D: розбиття+RRF": ("decomp_rrf", 4), "DR: розбиття+rerank+RRF": ("decomp_rerank", 4)})
 
 
 class CachedRR:
@@ -27,13 +29,13 @@ class CachedRR:
 def load(p): return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 
 
-def per_question(vs, rr, G, mode, k):
+def per_question(vs, rr, tr, G, mode, k):
     rows = []
     for g in G:
         if g["type"] not in ("simple", "multi"): continue
         ts = []
         for _ in range(1):
-            t = time.perf_counter(); got, qs = retrieve(vs, g["question"], 5, mode, rr); ts.append((time.perf_counter() - t) * 1000)
+            t = time.perf_counter(); got, qs = retrieve(vs, g["question"], 5, mode, rr, 20, tr); ts.append((time.perf_counter() - t) * 1000)
         ids = [c["id"] for c in got]; rel = set(g["relevant_chunks"])
         rk = next((i + 1 for i, c in enumerate(ids) if c in rel), None)
         rows.append({"id": g["id"], "type": g["type"], "n_sub": len(qs) if len(qs) == 1 else len(qs) - 1,
@@ -52,13 +54,13 @@ def boot_ci(x, n=2000, seed=42):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="results15"); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     s = Settings.from_env(); s.graph_backend = "off"
-    vs = VectorStore(s.data_dir, s); rr = CachedRR(make_reranker(s))
+    vs = VectorStore(s.data_dir, s); rr = CachedRR(make_reranker(s)); tr = make_translator(s)
     sets = {"golden_v1.0": load("golden/golden_v1.jsonl"), "holdout_v1.1": load("golden/golden_v1_1_holdout.jsonl")}
     res = {}
     for sname, G in sets.items():
-        retrieve(vs, "тест", 4, "decomp_rerank", rr)
+        retrieve(vs, "тест", 4, "bilingual_rerank", rr, 20, tr)
         for mname, (mode, k) in MODES.items():
-            res[(sname, mname)] = per_question(vs, rr, G, mode, k)
+            res[(sname, mname)] = per_question(vs, rr, tr, G, mode, k)
     out = {}
     metrics = ["r1", "r3", "r5", "mrr", "all5"]
     base_name = "A: dense (baseline)"
