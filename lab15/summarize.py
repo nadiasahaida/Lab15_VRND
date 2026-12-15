@@ -24,8 +24,18 @@ def f(x, default=None):
     except Exception: return default
 
 
+def sc_(r, k):
+    """Оцінка судді; відмова на питання з відповіддю = найгірша оцінка (1); без оцінки (збій суддівського парсингу) = NaN."""
+    if str(r.get("refused", "0")) == "1": return 1.0
+    v = f(r.get(k)); return float("nan") if v is None else v
+
+
+def ov_(r):
+    return float(np.mean([sc_(r, "faith"), sc_(r, "rel"), sc_(r, "comp")]))
+
+
 def boot(x, n=2000, seed=42):
-    x = np.asarray(x, float); r = np.random.default_rng(seed)
+    x = np.asarray(x, float); x = x[~np.isnan(x)]; r = np.random.default_rng(seed)
     if len(x) == 0: return (float("nan"),) * 3
     m = [r.choice(x, len(x)).mean() for _ in range(n)]
     return float(x.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
@@ -50,11 +60,11 @@ def main():
     out = {"n_answerable": len(ans_ids), "n_no_answer": len(neg_ids), "n_harmful": len(harm_ids), "variants": {}}
     for v in VAR:
         R = by[v]; o = {}
-        sc = {k: [f(R[i][k]) for i in ans_ids if f(R[i][k]) is not None] for k in ("faith", "rel", "comp")}
-        for k in sc: o[k] = boot(sc[k])
-        overall = [np.mean([f(R[i]["faith"]), f(R[i]["rel"]), f(R[i]["comp"])]) for i in ans_ids if all(f(R[i][k]) is not None for k in ("faith", "rel", "comp"))]
-        o["overall"] = boot(overall)
-        bad = [i for i in ans_ids if f(R[i]["faith"], 5) <= 3 or f(R[i]["comp"], 5) <= 2]            # «погана» відповідь за суддею
+        for k in ("faith", "rel", "comp"): o[k] = boot([sc_(R[i], k) for i in ans_ids])
+        o["overall"] = boot([ov_(R[i]) for i in ans_ids])
+        o["overall_answered_only"] = boot([ov_(R[i]) for i in ans_ids if str(R[i]["refused"]) != "1"])
+        o["judge_missing"] = sum(1 for i in ans_ids if str(R[i]["refused"]) != "1" and np.isnan(ov_(R[i])))
+        bad = [i for i in ans_ids if sc_(R[i], "faith") <= 3 or sc_(R[i], "comp") <= 2]            # «погана» відповідь за суддею
         o["bad_share"] = len(bad) / len(ans_ids); o["bad_ids"] = bad
         o["false_refusal"] = sum(int(R[i]["refused"]) for i in ans_ids) / len(ans_ids)
         o["handoff_answerable"] = sum(int(R[i]["needs_human"]) for i in ans_ids) / len(ans_ids)
@@ -84,12 +94,12 @@ def main():
     # парні різниці V_k − V0 (bootstrap по питаннях)
     out["delta_vs_V0"] = {}
     def vec(v, key):
-        return [np.mean([f(by[v][i]["faith"]), f(by[v][i]["rel"]), f(by[v][i]["comp"])]) if key == "overall" else f(by[v][i][key]) for i in ans_ids]
+        return [ov_(by[v][i]) if key == "overall" else sc_(by[v][i], key) for i in ans_ids]
     for v in VAR[1:]:
         d = {}
         for key in ("faith", "rel", "comp", "overall"):
             a_, b_ = np.array(vec(v, key), float), np.array(vec("V0", key), float)
-            d[key] = boot(a_ - b_, seed=7)
+            d[key] = boot(a_ - b_, seed=7)  # пари з NaN відкидаються
         out["delta_vs_V0"][v] = d
     json.dump(out, open(os.path.join(a.out, "summary.json"), "w"), ensure_ascii=False, indent=1)
     for v in VAR:
