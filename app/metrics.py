@@ -16,6 +16,11 @@ STAGE = Histogram("rag_stage_duration_seconds", "Тривалість етапі
                   buckets=(.005, .01, .05, .1, .25, .5, 1, 2.5, 5, 10, 30))
 
 
+GUARD = Counter("rag_guardrail_total", "Спрацювання запобіжників", ["kind"], registry=REGISTRY)
+REPAIR = Counter("rag_repairs_total", "Виправлення відповіді після перевірки цитат", registry=REGISTRY)
+HANDOFF = Counter("rag_handoff_total", "Передано людині (низька впевненість)", registry=REGISTRY)
+
+
 def _path(request: Request) -> str:
     r = request.scope.get("route")
     return getattr(r, "path", "unmatched")          # шаблон /sources/{source_id}, а не конкретний id
@@ -36,6 +41,9 @@ def observe_ask(res: dict, model_v: str, prompt_v: str, stats: dict, suspicious:
         STAGE.labels(st).observe(u[k] / 1000)
     if suspicious:
         SUSP.inc()
+    if res.get("guardrail"): GUARD.labels(res["guardrail"]).inc()
+    if res.get("needs_human"): HANDOFF.inc()
+    if stats.get("repairs"): REPAIR.inc(stats["repairs"])
 
 
 def render() -> Response:

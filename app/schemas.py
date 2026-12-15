@@ -66,6 +66,9 @@ class AskResponse(BaseModel):
     graph: GraphInfo
     usage: Usage
     warnings: List[str] = []
+    needs_human: bool = False                           # ЛР15: низька впевненість -> передати фахівцеві
+    guardrail: Optional[str] = None                     # ЛР15: injection | medical_advice | pii_request | prompt_leak | private_data | low_confidence
+    confidence: Optional[float] = None
 
 
 class ErrorBody(BaseModel):

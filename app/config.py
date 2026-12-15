@@ -45,6 +45,8 @@ class Settings:
     log_file: str = ""
     model_version: str = "qwen2.5-3b-v1"      # версії для журналу та метрик (відстеження змін)
     prompt_version: str = "p1"            # p1 — базовий промпт ЛР12, p2 — ЛР15 (самоперевірка, часткові відповіді, приклад)
+    guardrails: bool = False              # ЛР15: вхідний фільтр, фільтр приватних даних/витоку, передача людині
+    handoff_threshold: float = 0.6        # нижча впевненість -> needs_human
     verify_output: bool = False           # ЛР15: перевірка схеми/цитат відповіді + одне виправлення
     data_dir: str = os.path.join(ROOT, "data")
 

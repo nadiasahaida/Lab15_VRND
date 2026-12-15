@@ -26,7 +26,13 @@ def rrf(lists, k=RRF_K):
     return [{**keep[i], "score": round(s, 5)} for i, s in sorted(sc.items(), key=lambda x: -x[1])]
 
 
+def _tag(cand):
+    """Зберігає косинусну схожість векторного пошуку в полі dense_score (потрібна для оцінки впевненості, ЛР15)."""
+    return [{**c, "dense_score": c.get("dense_score", c["score"])} for c in cand]
+
+
 def _rerank(rr, q, cand):
+    cand = _tag(cand)
     sc = rr.score(q, [c["text"] for c in cand])
     order = sorted(range(len(cand)), key=lambda i: -sc[i])
     return [{**cand[i], "score": round(sc[i], 4)} for i in order]
@@ -35,12 +41,12 @@ def _rerank(rr, q, cand):
 def retrieve(vs, q, k=4, mode="dense", rr=None, n_cand=20):
     """Повертає (фрагменти, інформація про підпитання)."""
     if mode == "dense":
-        return vs.vector_context(q, k), [q]
+        return _tag(vs.vector_context(q, k)), [q]
     if mode == "rerank":
         return _rerank(rr, q, vs.vector_context(q, n_cand))[:k], [q]
     subs = decompose(q); queries = [q] + subs if len(subs) > 1 else [q]
     lists = []
     for qq in queries:
-        cand = vs.vector_context(qq, n_cand)
+        cand = _tag(vs.vector_context(qq, n_cand))
         lists.append(_rerank(rr, qq, cand) if mode == "decomp_rerank" else cand)
     return (rrf(lists)[:k] if len(lists) > 1 else lists[0][:k]), queries

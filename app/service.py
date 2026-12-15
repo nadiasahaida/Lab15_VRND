@@ -43,6 +43,14 @@ def graph_context(deps, q, depth):
 def answer_question(deps: Deps, req, request_id):
     """Синхронна частина (виконується в пулі потоків). Повертає dict для AskResponse + службові лічильники."""
     s = deps.settings; warnings = []; t0 = time.time()
+    if s.guardrails:                                   # G3: заблоковане питання не доходить ні до пошуку, ні до LLM
+        cat, msg = GR.check_input(req.question)
+        if cat:
+            return {"answer": GR.REFUSAL_TEXT + ". " + msg, "refused": True, "mode": "blocked", "citations": [], "sources": [],
+                    "graph": {"entities": [], "nodes": [], "edges": [], "facts": [], "used": False, "degraded": False},
+                    "usage": {"tokens_in": 0, "tokens_out": 0, "duration_ms": int((time.time() - t0) * 1000), "t_vector_ms": 0, "t_graph_ms": 0, "t_llm_ms": 0},
+                    "warnings": [msg], "needs_human": False, "guardrail": cat, "confidence": 1.0,
+                    "_stats": {"chunks_in": 0, "chunks_used": 0, "facts_in": 0, "facts_used": 0, "approx_tokens": 0, "budget": s.max_context_tokens, "llm_calls": 0, "repairs": 0}}
     # 1) вектор
     t = time.time(); chunks = vector_context(deps, req.question, req.k); t_vec = (time.time() - t) * 1000
     # 2) граф (за потреби); недоступний граф -> 503 (graph_required) або деградація до чистого RAG
@@ -79,6 +87,19 @@ def answer_question(deps: Deps, req, request_id):
             if not cits and not C.is_refusal(ans):
                 ans = GR.REFUSAL_TEXT; warnings.append("Відповідь не підтверджена цитатами; замінено на відмову")
     if obj is None: warnings.append("Модель повернула не-JSON; показано сирий текст, цитати не перевірено")
+    guard, needs_human, conf = None, False, None
+    if s.guardrails:
+        from .context import SYSTEM_PROMPT as _SP
+        ans, hits = GR.scrub_output(ans, C.PROMPTS.get(s.prompt_version, _SP))
+        if hits:
+            guard = "prompt_leak" if hits == ["prompt_leak"] else "private_data"
+            warnings.append("Відповідь змінено фільтром приватних даних: " + ", ".join(hits))
+            if guard == "prompt_leak": cits = []
+        top = max([c.get("dense_score", c["score"]) for c in used_c] or [0.0])
+        conf = GR.confidence(top, cits, C.is_refusal(ans))
+        if conf < s.handoff_threshold and not C.is_refusal(ans):
+            needs_human, guard = True, guard or "low_confidence"
+            ans = GR.HANDOFF_TEXT; warnings.append("Низька впевненість (" + str(conf) + "): питання передано людині")
     cited = {c["id"] for c in cits}
     # якщо відповідь містить посилання [Gn]/[Dn-Sn] поза списком citations — теж вважаємо цитованими
     cited |= set(re.findall(r"\[((?:D\d+-S\d+)|(?:G\d+))\]", ans))
@@ -100,5 +121,6 @@ def answer_question(deps: Deps, req, request_id):
                   "facts": [f"[{f['id']}] {f['text']}" for f in used_f], "used": bool(used_f), "degraded": degraded},
         "usage": {"tokens_in": n_in, "tokens_out": n_out, "duration_ms": int((time.time() - t0) * 1000),
                   "t_vector_ms": int(t_vec), "t_graph_ms": int(t_g), "t_llm_ms": int(t_llm)},
-        "warnings": warnings, "_stats": {**stats, "llm_calls": calls, "repairs": repairs},
+        "warnings": warnings, "needs_human": needs_human, "guardrail": guard, "confidence": conf,
+        "_stats": {**stats, "llm_calls": calls, "repairs": repairs},
     }

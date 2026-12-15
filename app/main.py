@@ -116,7 +116,9 @@ def create_app(settings: Settings = None, deps: Deps = None) -> FastAPI:
                                    n_entities=len(res["graph"]["entities"]), refused=res["refused"],
                                    q_len=len(req.question), suspicious=suspicious, degraded=res["graph"]["degraded"],
                                    t_vector_ms=u["t_vector_ms"], t_graph_ms=u["t_graph_ms"], t_llm_ms=u["t_llm_ms"],
-                                   model_version=s.model_version, prompt_version=s.prompt_version))
+                                   model_version=s.model_version, prompt_version=s.prompt_version,
+                                   guardrail=res.get("guardrail"), needs_human=res.get("needs_human", False),
+                                   llm_calls=st.get("llm_calls", 1), repairs=st.get("repairs", 0), retrieval_mode=s.retrieval_mode))
         M.observe_ask(res, s.model_version, s.prompt_version, st, suspicious)
         return AskResponse(request_id=rid, **res)
 

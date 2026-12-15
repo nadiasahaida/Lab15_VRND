@@ -5,7 +5,8 @@ import json, logging, sys, time
 
 ALLOWED = ("event", "request_id", "method", "path", "status", "duration_ms", "tokens_in", "tokens_out", "mode",
            "n_chunks", "n_triples", "n_entities", "refused", "q_len", "suspicious", "error", "degraded",
-           "t_vector_ms", "t_graph_ms", "t_llm_ms", "model_version", "prompt_version")
+           "t_vector_ms", "t_graph_ms", "t_llm_ms", "model_version", "prompt_version",
+           "guardrail", "needs_human", "llm_calls", "repairs", "retrieval_mode")
 
 
 class JsonFormatter(logging.Formatter):
