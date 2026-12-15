@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+rag_api.log
+.pytest_cache/
+results15/

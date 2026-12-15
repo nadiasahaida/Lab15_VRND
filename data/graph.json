@@ -1,0 +1,780 @@
+{
+ "edges": [
+  {
+   "dst": "Radiologist_A",
+   "rel": "CREATED_BY",
+   "src": "Annotation_001"
+  },
+  {
+   "dst": "Radiologist_A",
+   "rel": "CREATED_BY",
+   "src": "Annotation_002"
+  },
+  {
+   "dst": "Image_001",
+   "rel": "PROTECTS",
+   "src": "Anonymization_1"
+  },
+  {
+   "dst": "Image_003",
+   "rel": "PROTECTS",
+   "src": "Anonymization_1"
+  },
+  {
+   "dst": "Image_004",
+   "rel": "PROTECTS",
+   "src": "Anonymization_1"
+  },
+  {
+   "dst": "Dataset_LocalTrain",
+   "rel": "AFFECTS",
+   "src": "Bias_1"
+  },
+  {
+   "dst": "Annotation_001",
+   "rel": "CONTAINS_ANNOTATION",
+   "src": "Dataset_LocalTrain"
+  },
+  {
+   "dst": "Annotation_002",
+   "rel": "CONTAINS_ANNOTATION",
+   "src": "Dataset_LocalTrain"
+  },
+  {
+   "dst": "Image_001",
+   "rel": "CONTAINS_IMAGE",
+   "src": "Dataset_LocalTrain"
+  },
+  {
+   "dst": "Image_002",
+   "rel": "CONTAINS_IMAGE",
+   "src": "Dataset_LocalTrain"
+  },
+  {
+   "dst": "Image_003",
+   "rel": "CONTAINS_IMAGE",
+   "src": "Dataset_LocalTrain"
+  },
+  {
+   "dst": "Image_004",
+   "rel": "CONTAINS_IMAGE",
+   "src": "Dataset_LocalTrain"
+  },
+  {
+   "dst": "Condition_Pneumonia_P002",
+   "rel": "IDENTIFIES",
+   "src": "Diagnosis_001"
+  },
+  {
+   "dst": "Decision_001",
+   "rel": "JUSTIFIES",
+   "src": "Diagnosis_001"
+  },
+  {
+   "dst": "Model_CNN_v1",
+   "rel": "CERTIFIES",
+   "src": "EU_MDR_1"
+  },
+  {
+   "dst": "Validation_External_1",
+   "rel": "REQUIRES",
+   "src": "EU_MDR_1"
+  },
+  {
+   "dst": "Validation_External_1",
+   "rel": "BY_VALIDATION",
+   "src": "Eval_001"
+  },
+  {
+   "dst": "Model_CNN_v1",
+   "rel": "OF_MODEL",
+   "src": "Eval_001"
+  },
+  {
+   "dst": "Metric_AUC",
+   "rel": "USES_METRIC",
+   "src": "Eval_001"
+  },
+  {
+   "dst": "Validation_Test_1",
+   "rel": "BY_VALIDATION",
+   "src": "Eval_002"
+  },
+  {
+   "dst": "Model_UNet_v1",
+   "rel": "OF_MODEL",
+   "src": "Eval_002"
+  },
+  {
+   "dst": "Metric_Dice",
+   "rel": "USES_METRIC",
+   "src": "Eval_002"
+  },
+  {
+   "dst": "Validation_Test_1",
+   "rel": "BY_VALIDATION",
+   "src": "Eval_003"
+  },
+  {
+   "dst": "Model_SVM_baseline",
+   "rel": "OF_MODEL",
+   "src": "Eval_003"
+  },
+  {
+   "dst": "Metric_Accuracy",
+   "rel": "USES_METRIC",
+   "src": "Eval_003"
+  },
+  {
+   "dst": "Image_001",
+   "rel": "PRODUCES",
+   "src": "Exam_001"
+  },
+  {
+   "dst": "Image_002",
+   "rel": "PRODUCES",
+   "src": "Exam_002"
+  },
+  {
+   "dst": "Image_004",
+   "rel": "PRODUCES",
+   "src": "Exam_002"
+  },
+  {
+   "dst": "Image_003",
+   "rel": "PRODUCES",
+   "src": "Exam_003"
+  },
+  {
+   "dst": "Prediction_001",
+   "rel": "EXPLAINS",
+   "src": "GradCAM_1"
+  },
+  {
+   "dst": "Annotation_001",
+   "rel": "HAS_ANNOTATION",
+   "src": "Image_001"
+  },
+  {
+   "dst": "DICOM",
+   "rel": "HAS_FORMAT",
+   "src": "Image_001"
+  },
+  {
+   "dst": "Mod_CT",
+   "rel": "HAS_MODALITY",
+   "src": "Image_001"
+  },
+  {
+   "dst": "PACS_Main",
+   "rel": "STORED_IN",
+   "src": "Image_001"
+  },
+  {
+   "dst": "Annotation_002",
+   "rel": "HAS_ANNOTATION",
+   "src": "Image_002"
+  },
+  {
+   "dst": "DICOM",
+   "rel": "HAS_FORMAT",
+   "src": "Image_002"
+  },
+  {
+   "dst": "Mod_XRay",
+   "rel": "HAS_MODALITY",
+   "src": "Image_002"
+  },
+  {
+   "dst": "PACS_Main",
+   "rel": "STORED_IN",
+   "src": "Image_002"
+  },
+  {
+   "dst": "DICOM",
+   "rel": "HAS_FORMAT",
+   "src": "Image_003"
+  },
+  {
+   "dst": "Mod_MRI",
+   "rel": "HAS_MODALITY",
+   "src": "Image_003"
+  },
+  {
+   "dst": "PACS_Main",
+   "rel": "STORED_IN",
+   "src": "Image_003"
+  },
+  {
+   "dst": "DICOM",
+   "rel": "HAS_FORMAT",
+   "src": "Image_004"
+  },
+  {
+   "dst": "Mod_XRay",
+   "rel": "HAS_MODALITY",
+   "src": "Image_004"
+  },
+  {
+   "dst": "PACS_Main",
+   "rel": "STORED_IN",
+   "src": "Image_004"
+  },
+  {
+   "dst": "Task_Classification",
+   "rel": "PERFORMS",
+   "src": "Model_CNN_v1"
+  },
+  {
+   "dst": "Training_TL_1",
+   "rel": "TRAINED_BY",
+   "src": "Model_CNN_v1"
+  },
+  {
+   "dst": "Dataset_ChestXray14",
+   "rel": "TRAINED_ON",
+   "src": "Model_CNN_v1"
+  },
+  {
+   "dst": "Task_Classification",
+   "rel": "PERFORMS",
+   "src": "Model_SVM_baseline"
+  },
+  {
+   "dst": "Dataset_LocalTrain",
+   "rel": "TRAINED_ON",
+   "src": "Model_SVM_baseline"
+  },
+  {
+   "dst": "Task_Segmentation",
+   "rel": "PERFORMS",
+   "src": "Model_UNet_v1"
+  },
+  {
+   "dst": "Training_SL_1",
+   "rel": "TRAINED_BY",
+   "src": "Model_UNet_v1"
+  },
+  {
+   "dst": "Dataset_LUNA16",
+   "rel": "TRAINED_ON",
+   "src": "Model_UNet_v1"
+  },
+  {
+   "dst": "Exam_001",
+   "rel": "UNDERGOES",
+   "src": "Patient_001"
+  },
+  {
+   "dst": "Exam_003",
+   "rel": "UNDERGOES",
+   "src": "Patient_001"
+  },
+  {
+   "dst": "Condition_Pneumonia_P002",
+   "rel": "HAS_CONDITION",
+   "src": "Patient_002"
+  },
+  {
+   "dst": "Exam_002",
+   "rel": "UNDERGOES",
+   "src": "Patient_002"
+  },
+  {
+   "dst": "Label_Pathology",
+   "rel": "HAS_PREDICTED_CLASS",
+   "src": "Prediction_001"
+  },
+  {
+   "dst": "Model_CNN_v1",
+   "rel": "OUTPUT_OF",
+   "src": "Prediction_001"
+  },
+  {
+   "dst": "Image_002",
+   "rel": "PREDICTION_FOR",
+   "src": "Prediction_001"
+  },
+  {
+   "dst": "Diagnosis_001",
+   "rel": "SUPPORTS_DIAGNOSIS",
+   "src": "Prediction_001"
+  },
+  {
+   "dst": "Label_Norm",
+   "rel": "HAS_PREDICTED_CLASS",
+   "src": "Prediction_002"
+  },
+  {
+   "dst": "Model_CNN_v1",
+   "rel": "OUTPUT_OF",
+   "src": "Prediction_002"
+  },
+  {
+   "dst": "Image_004",
+   "rel": "PREDICTION_FOR",
+   "src": "Prediction_002"
+  },
+  {
+   "dst": "Label_Pathology",
+   "rel": "HAS_PREDICTED_CLASS",
+   "src": "Prediction_003"
+  },
+  {
+   "dst": "Model_UNet_v1",
+   "rel": "OUTPUT_OF",
+   "src": "Prediction_003"
+  },
+  {
+   "dst": "Image_001",
+   "rel": "PREDICTION_FOR",
+   "src": "Prediction_003"
+  },
+  {
+   "dst": "Image_001",
+   "rel": "IMPROVES",
+   "src": "Proc_NoiseReduction_1"
+  },
+  {
+   "dst": "Proc_NeuralSegmentation_1",
+   "rel": "PRECEDES",
+   "src": "Proc_NoiseReduction_1"
+  },
+  {
+   "dst": "Proc_NoiseReduction_1",
+   "rel": "PRECEDES",
+   "src": "Proc_Normalization_1"
+  },
+  {
+   "dst": "Diagnosis_001",
+   "rel": "ESTABLISHES",
+   "src": "Radiologist_A"
+  },
+  {
+   "dst": "Exam_001",
+   "rel": "ORDERS",
+   "src": "Radiologist_A"
+  },
+  {
+   "dst": "Exam_002",
+   "rel": "ORDERS",
+   "src": "Radiologist_A"
+  },
+  {
+   "dst": "Exam_003",
+   "rel": "ORDERS",
+   "src": "Radiologist_A"
+  },
+  {
+   "dst": "Model_CNN_v1",
+   "rel": "VALIDATES",
+   "src": "Validation_External_1"
+  },
+  {
+   "dst": "Model_SVM_baseline",
+   "rel": "VALIDATES",
+   "src": "Validation_Test_1"
+  },
+  {
+   "dst": "Model_UNet_v1",
+   "rel": "VALIDATES",
+   "src": "Validation_Test_1"
+  }
+ ],
+ "nodes": [
+  {
+   "cls": "SegmentationMask",
+   "id": "Annotation_001",
+   "props": {
+    "label_uk": "Маска сегментації 001"
+   }
+  },
+  {
+   "cls": "ClassLabelAnnotation",
+   "id": "Annotation_002",
+   "props": {
+    "label_uk": "Мітка класу 002"
+   }
+  },
+  {
+   "cls": "Anonymization",
+   "id": "Anonymization_1",
+   "props": {
+    "label_uk": "Анонімізація DICOM"
+   }
+  },
+  {
+   "cls": "EquipmentBias",
+   "id": "Bias_1",
+   "props": {
+    "label_uk": "Упередженість за обладнанням"
+   }
+  },
+  {
+   "cls": "Pneumonia",
+   "id": "Condition_Pneumonia_P002",
+   "props": {
+    "label_uk": "Пневмонія (пацієнт 002)"
+   }
+  },
+  {
+   "cls": "StorageFormat",
+   "id": "DICOM",
+   "props": {
+    "label_uk": "Формат DICOM"
+   }
+  },
+  {
+   "cls": "OpenDataset",
+   "id": "Dataset_ChestXray14",
+   "props": {
+    "datasetName": "NIH ChestX-ray14",
+    "imageCount": 112120,
+    "label_uk": "NIH ChestX-ray14"
+   }
+  },
+  {
+   "cls": "OpenDataset",
+   "id": "Dataset_LUNA16",
+   "props": {
+    "datasetName": "LUNA16",
+    "label_uk": "LUNA16"
+   }
+  },
+  {
+   "cls": "TrainingSet",
+   "id": "Dataset_LocalTrain",
+   "props": {
+    "datasetName": "Local training set",
+    "imageCount": 4,
+    "label_uk": "Локальна навчальна вибірка"
+   }
+  },
+  {
+   "cls": "Treatment",
+   "id": "Decision_001",
+   "props": {
+    "label_uk": "Лікування"
+   }
+  },
+  {
+   "cls": "Diagnosis",
+   "id": "Diagnosis_001",
+   "props": {
+    "diagnosisDate": "2026-03-13 00:00:00",
+    "label_uk": "Діагноз 001"
+   }
+  },
+  {
+   "cls": "EUMDR",
+   "id": "EU_MDR_1",
+   "props": {
+    "label_uk": "EU MDR"
+   }
+  },
+  {
+   "cls": "EvaluationResult",
+   "id": "Eval_001",
+   "props": {
+    "metricValue": 0.94
+   }
+  },
+  {
+   "cls": "EvaluationResult",
+   "id": "Eval_002",
+   "props": {
+    "metricValue": 0.87
+   }
+  },
+  {
+   "cls": "EvaluationResult",
+   "id": "Eval_003",
+   "props": {
+    "metricValue": 0.81
+   }
+  },
+  {
+   "cls": "CTExamination",
+   "id": "Exam_001",
+   "props": {
+    "examDate": "2026-03-10 00:00:00",
+    "label_uk": "КТ-обстеження 001"
+   }
+  },
+  {
+   "cls": "XRayExamination",
+   "id": "Exam_002",
+   "props": {
+    "examDate": "2026-03-12 00:00:00",
+    "label_uk": "Рентгенографія 002"
+   }
+  },
+  {
+   "cls": "MRIExamination",
+   "id": "Exam_003",
+   "props": {
+    "examDate": "2026-03-15 00:00:00",
+    "label_uk": "МРТ-обстеження 003"
+   }
+  },
+  {
+   "cls": "GradCAM",
+   "id": "GradCAM_1",
+   "props": {
+    "label_uk": "Grad-CAM для прогнозу 001"
+   }
+  },
+  {
+   "cls": "MedicalImage",
+   "id": "Image_001",
+   "props": {
+    "heightPx": 512,
+    "imageId": "Image_001",
+    "isAnonymized": true,
+    "widthPx": 512
+   }
+  },
+  {
+   "cls": "MedicalImage",
+   "id": "Image_002",
+   "props": {
+    "heightPx": 1024,
+    "imageId": "Image_002",
+    "isAnonymized": false,
+    "widthPx": 1024
+   }
+  },
+  {
+   "cls": "MedicalImage",
+   "id": "Image_003",
+   "props": {
+    "heightPx": 256,
+    "imageId": "Image_003",
+    "isAnonymized": true,
+    "widthPx": 256
+   }
+  },
+  {
+   "cls": "MedicalImage",
+   "id": "Image_004",
+   "props": {
+    "heightPx": 1024,
+    "imageId": "Image_004",
+    "isAnonymized": true,
+    "widthPx": 1024
+   }
+  },
+  {
+   "cls": "PredictedClass",
+   "id": "Label_Norm",
+   "props": {
+    "label_uk": "Норма"
+   }
+  },
+  {
+   "cls": "PredictedClass",
+   "id": "Label_Pathology",
+   "props": {
+    "label_uk": "Патологія"
+   }
+  },
+  {
+   "cls": "AUC",
+   "id": "Metric_AUC",
+   "props": {
+    "label_uk": "AUC-ROC"
+   }
+  },
+  {
+   "cls": "Accuracy",
+   "id": "Metric_Accuracy",
+   "props": {
+    "label_uk": "Accuracy"
+   }
+  },
+  {
+   "cls": "DiceCoefficient",
+   "id": "Metric_Dice",
+   "props": {
+    "label_uk": "Коефіцієнт Дайса"
+   }
+  },
+  {
+   "cls": "Modality",
+   "id": "Mod_CT",
+   "props": {
+    "label_uk": "КТ"
+   }
+  },
+  {
+   "cls": "Modality",
+   "id": "Mod_Dermoscopy",
+   "props": {
+    "label_uk": "Дерматоскопія"
+   }
+  },
+  {
+   "cls": "Modality",
+   "id": "Mod_Histology",
+   "props": {
+    "label_uk": "Гістологія"
+   }
+  },
+  {
+   "cls": "Modality",
+   "id": "Mod_MRI",
+   "props": {
+    "label_uk": "МРТ"
+   }
+  },
+  {
+   "cls": "Modality",
+   "id": "Mod_Ultrasound",
+   "props": {
+    "label_uk": "УЗД"
+   }
+  },
+  {
+   "cls": "Modality",
+   "id": "Mod_XRay",
+   "props": {
+    "label_uk": "Рентген"
+   }
+  },
+  {
+   "cls": "CNN",
+   "id": "Model_CNN_v1",
+   "props": {
+    "label_uk": "CNN v1",
+    "modelName": "CNN-chest",
+    "modelVersion": "1.0",
+    "parameterCount": 11000000
+   }
+  },
+  {
+   "cls": "SVM",
+   "id": "Model_SVM_baseline",
+   "props": {
+    "label_uk": "SVM (базова)",
+    "modelName": "SVM-baseline"
+   }
+  },
+  {
+   "cls": "UNet",
+   "id": "Model_UNet_v1",
+   "props": {
+    "label_uk": "U-Net v1",
+    "modelName": "UNet-lung",
+    "modelVersion": "1.0"
+   }
+  },
+  {
+   "cls": "StorageSystem",
+   "id": "PACS_Main",
+   "props": {
+    "label_uk": "Система PACS"
+   }
+  },
+  {
+   "cls": "Patient",
+   "id": "Patient_001",
+   "props": {
+    "age": 58,
+    "label_uk": "Пацієнт 001",
+    "patientId": "P001",
+    "sex": "F"
+   }
+  },
+  {
+   "cls": "Patient",
+   "id": "Patient_002",
+   "props": {
+    "age": 41,
+    "label_uk": "Пацієнт 002",
+    "patientId": "P002",
+    "sex": "M"
+   }
+  },
+  {
+   "cls": "Prediction",
+   "id": "Prediction_001",
+   "props": {
+    "confidence": 0.96
+   }
+  },
+  {
+   "cls": "Prediction",
+   "id": "Prediction_002",
+   "props": {
+    "confidence": 0.88
+   }
+  },
+  {
+   "cls": "Prediction",
+   "id": "Prediction_003",
+   "props": {
+    "confidence": 0.72
+   }
+  },
+  {
+   "cls": "NeuralSegmentation",
+   "id": "Proc_NeuralSegmentation_1",
+   "props": {}
+  },
+  {
+   "cls": "NoiseReduction",
+   "id": "Proc_NoiseReduction_1",
+   "props": {}
+  },
+  {
+   "cls": "IntensityNormalization",
+   "id": "Proc_Normalization_1",
+   "props": {}
+  },
+  {
+   "cls": "Radiologist",
+   "id": "Radiologist_A",
+   "props": {
+    "label_uk": "Лікар-радіолог А"
+   }
+  },
+  {
+   "cls": "ClassificationTask",
+   "id": "Task_Classification",
+   "props": {
+    "label_uk": "Класифікація"
+   }
+  },
+  {
+   "cls": "SegmentationTask",
+   "id": "Task_Segmentation",
+   "props": {
+    "label_uk": "Сегментація"
+   }
+  },
+  {
+   "cls": "SupervisedLearning",
+   "id": "Training_SL_1",
+   "props": {}
+  },
+  {
+   "cls": "TransferLearning",
+   "id": "Training_TL_1",
+   "props": {}
+  },
+  {
+   "cls": "ExternalValidation",
+   "id": "Validation_External_1",
+   "props": {
+    "label_uk": "Зовнішня валідація 1"
+   }
+  },
+  {
+   "cls": "TestSetValidation",
+   "id": "Validation_Test_1",
+   "props": {
+    "label_uk": "Валідація на тесті 1"
+   }
+  }
+ ]
+}

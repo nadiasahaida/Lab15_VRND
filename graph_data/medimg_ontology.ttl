@@ -1,0 +1,1375 @@
+@prefix : <http://example.org/medimg/ontology.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/medimg/ontology.owl> a owl:Ontology .
+
+:AdditionalExamination a owl:Class ;
+    rdfs:label "Additional examination"@en,
+        "Додаткове обстеження"@uk ;
+    rdfs:subClassOf :ClinicalDecision .
+
+:AnnotatedImage a owl:Class ;
+    rdfs:label "Зображення з анотацією"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:onProperty :hasAnnotation ;
+                        owl:someValuesFrom :Annotation ] ) ] .
+
+:Anonymization_1 a :Anonymization,
+        owl:NamedIndividual ;
+    rdfs:label "Анонімізація DICOM"@uk ;
+    :protects :Image_001,
+        :Image_003,
+        :Image_004 .
+
+:AnonymizedImage a owl:Class ;
+    rdfs:label "Анонімізоване зображення"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty :isAnonymized ] ) ] .
+
+:AttentionMap a owl:Class ;
+    rdfs:label "Attention map"@en,
+        "Карта уваги"@uk ;
+    rdfs:subClassOf :Explainability .
+
+:Augmentation a owl:Class ;
+    rdfs:label "Augmentation"@en,
+        "Аугментація даних"@uk ;
+    rdfs:subClassOf :Preprocessing .
+
+:Bias_1 a :EquipmentBias,
+        owl:NamedIndividual ;
+    rdfs:label "Упередженість за обладнанням"@uk ;
+    :affects :Dataset_LocalTrain .
+
+:BoundingBox a owl:Class ;
+    rdfs:label "Bounding box"@en,
+        "Обмежувальна рамка"@uk ;
+    rdfs:subClassOf :Annotation .
+
+:CTImage a owl:Class ;
+    rdfs:label "КТ-зображення"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:hasValue :Mod_CT ;
+                        owl:onProperty :hasModality ] ) ] .
+
+:ClinicalValidation a owl:Class ;
+    rdfs:label "Clinical validation"@en,
+        "Клінічна валідація"@uk ;
+    rdfs:subClassOf :Validation .
+
+:ContrastEnhancement a owl:Class ;
+    rdfs:label "Contrast enhancement"@en,
+        "Покращення контрасту"@uk ;
+    rdfs:subClassOf :Preprocessing .
+
+:CrossValidation a owl:Class ;
+    rdfs:label "Cross-validation"@en,
+        "Крос-валідація"@uk ;
+    rdfs:subClassOf :Validation .
+
+:DataProtectionCompliance a owl:Class ;
+    rdfs:label "GDPR/HIPAA compliance"@en,
+        "Відповідність GDPR/HIPAA"@uk ;
+    rdfs:subClassOf :PrivacyMeasure .
+
+:DeepFeature a owl:Class ;
+    rdfs:label "Deep feature"@en,
+        "Глибинна ознака"@uk ;
+    rdfs:subClassOf :Feature .
+
+:DemographicBias a owl:Class ;
+    rdfs:label "Demographic bias"@en,
+        "Демографічна упередженість"@uk ;
+    rdfs:subClassOf :DataBias .
+
+:DermoscopyImage a owl:Class ;
+    rdfs:label "Дерматоскопічне зображення"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:hasValue :Mod_Dermoscopy ;
+                        owl:onProperty :hasModality ] ) ] .
+
+:DetectionTask a owl:Class ;
+    rdfs:label "Detection"@en,
+        "Виявлення (детекція)"@uk ;
+    rdfs:subClassOf :PatternRecognition .
+
+:EU_MDR_1 a :EUMDR,
+        owl:NamedIndividual ;
+    rdfs:label "EU MDR"@uk ;
+    :certifies :Model_CNN_v1 ;
+    :requires :Validation_External_1 .
+
+:Eval_001 a :EvaluationResult,
+        owl:NamedIndividual ;
+    :byValidation :Validation_External_1 ;
+    :metricValue 0.94 ;
+    :ofModel :Model_CNN_v1 ;
+    :usesMetric :Metric_AUC .
+
+:Eval_002 a :EvaluationResult,
+        owl:NamedIndividual ;
+    :byValidation :Validation_Test_1 ;
+    :metricValue 0.87 ;
+    :ofModel :Model_UNet_v1 ;
+    :usesMetric :Metric_Dice .
+
+:Eval_003 a :EvaluationResult,
+        owl:NamedIndividual ;
+    :byValidation :Validation_Test_1 ;
+    :metricValue 0.81 ;
+    :ofModel :Model_SVM_baseline ;
+    :usesMetric :Metric_Accuracy .
+
+:ExplainablePrediction a owl:Class ;
+    rdfs:label "Прогноз із поясненням"@uk ;
+    rdfs:subClassOf :Prediction ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :Prediction [ a owl:Restriction ;
+                        owl:onProperty :explainedBy ;
+                        owl:someValuesFrom :Explainability ] ) ] .
+
+:F1Score a owl:Class ;
+    rdfs:label "F1-score"@en,
+        "F1-score"@uk ;
+    rdfs:subClassOf :ClassificationMetric .
+
+:FDA a owl:Class ;
+    rdfs:label "FDA"@en,
+        "FDA"@uk ;
+    rdfs:subClassOf :Regulation .
+
+:FalseNegative a owl:Class ;
+    rdfs:label "False negative"@en,
+        "Хибнонегативна помилка"@uk ;
+    rdfs:subClassOf :ErrorType .
+
+:FalsePositive a owl:Class ;
+    rdfs:label "False positive"@en,
+        "Хибнопозитивна помилка"@uk ;
+    rdfs:subClassOf :ErrorType .
+
+:FederatedLearning a owl:Class ;
+    rdfs:label "Federated learning"@en,
+        "Федеративне навчання"@uk ;
+    rdfs:subClassOf :TrainingMethod .
+
+:FollowUp a owl:Class ;
+    rdfs:label "Follow-up"@en,
+        "Динамічне спостереження"@uk ;
+    rdfs:subClassOf :ClinicalDecision .
+
+:Fracture a owl:Class ;
+    rdfs:label "Fracture"@en,
+        "Перелом"@uk ;
+    rdfs:subClassOf :Pathology .
+
+:GradCAM_1 a :GradCAM,
+        owl:NamedIndividual ;
+    rdfs:label "Grad-CAM для прогнозу 001"@uk ;
+    :explains :Prediction_001 .
+
+:HistologyImage a owl:Class ;
+    rdfs:label "Гістологічне зображення"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:hasValue :Mod_Histology ;
+                        owl:onProperty :hasModality ] ) ] .
+
+:InstitutionBias a owl:Class ;
+    rdfs:label "Institution bias"@en,
+        "Упередженість за закладом"@uk ;
+    rdfs:subClassOf :DataBias .
+
+:IntensityFeature a owl:Class ;
+    rdfs:label "Intensity feature"@en,
+        "Ознака інтенсивності"@uk ;
+    rdfs:subClassOf :Feature .
+
+:IoU a owl:Class ;
+    rdfs:label "IoU"@en,
+        "IoU"@uk ;
+    rdfs:subClassOf :SegmentationMetric .
+
+:KNN a owl:Class ;
+    rdfs:label "k-NN"@en,
+        "k-NN"@uk ;
+    rdfs:subClassOf :ClassicalModel .
+
+:LungNodule a owl:Class ;
+    rdfs:label "Lung nodule"@en,
+        "Легеневий вузлик"@uk ;
+    rdfs:subClassOf :Pathology .
+
+:MRIImage a owl:Class ;
+    rdfs:label "МРТ-зображення"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:hasValue :Mod_MRI ;
+                        owl:onProperty :hasModality ] ) ] .
+
+:Melanoma a owl:Class ;
+    rdfs:label "Melanoma"@en,
+        "Меланома"@uk ;
+    rdfs:subClassOf :Pathology .
+
+:NormalCondition a owl:Class ;
+    rdfs:label "Normal condition"@en,
+        "Норма"@uk ;
+    rdfs:subClassOf :HealthCondition ;
+    owl:disjointWith :Pathology .
+
+:Patient_001 a :Patient,
+        owl:NamedIndividual ;
+    rdfs:label "Пацієнт 001"@uk ;
+    :age 58 ;
+    :patientId "P001"^^xsd:string ;
+    :sex "F"^^xsd:string ;
+    :undergoes :Exam_001,
+        :Exam_003 .
+
+:Patient_002 a :Patient,
+        owl:NamedIndividual ;
+    rdfs:label "Пацієнт 002"@uk ;
+    :age 41 ;
+    :hasCondition :Condition_Pneumonia_P002 ;
+    :patientId "P002"^^xsd:string ;
+    :sex "M"^^xsd:string ;
+    :undergoes :Exam_002 .
+
+:Precision a owl:Class ;
+    rdfs:label "Precision"@en,
+        "Precision"@uk ;
+    rdfs:subClassOf :ClassificationMetric .
+
+:Prediction_002 a :Prediction,
+        owl:NamedIndividual ;
+    :confidence 0.88 ;
+    :hasPredictedClass :Label_Norm ;
+    :outputOf :Model_CNN_v1 ;
+    :predictionFor :Image_004 .
+
+:Prediction_003 a :Prediction,
+        owl:NamedIndividual ;
+    :confidence 0.72 ;
+    :hasPredictedClass :Label_Pathology ;
+    :outputOf :Model_UNet_v1 ;
+    :predictionFor :Image_001 .
+
+:PriorityFinding a owl:Class ;
+    rdfs:label "Пріоритетна знахідка (патологія, впевненість ≥ 0,9)"@uk ;
+    rdfs:subClassOf :Prediction ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :Prediction [ a owl:Restriction ;
+                        owl:onProperty :confidence ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 0.9 ] ) ] ] [ a owl:Restriction ;
+                        owl:hasValue :Label_Pathology ;
+                        owl:onProperty :hasPredictedClass ] ) ] .
+
+:Proc_Normalization_1 a :IntensityNormalization,
+        owl:NamedIndividual ;
+    :precedes :Proc_NoiseReduction_1 .
+
+:RandomForest a owl:Class ;
+    rdfs:label "Random Forest"@en,
+        "Random Forest"@uk ;
+    rdfs:subClassOf :ClassicalModel .
+
+:ReadyForClinicalUse a owl:Class ;
+    rdfs:label "Модель, готова до клінічного використання"@uk ;
+    rdfs:subClassOf :RecognitionModel ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :CertifiedModel :ExternallyValidatedModel ) ] .
+
+:RegionSegmentation a owl:Class ;
+    rdfs:label "Region segmentation"@en,
+        "Регіональна сегментація"@uk ;
+    rdfs:subClassOf :Segmentation .
+
+:Resizing a owl:Class ;
+    rdfs:label "Resizing"@en,
+        "Зміна розміру"@uk ;
+    rdfs:subClassOf :Preprocessing .
+
+:Sensitivity a owl:Class ;
+    rdfs:label "Sensitivity"@en,
+        "Чутливість"@uk ;
+    rdfs:subClassOf :ClassificationMetric .
+
+:ShapeFeature a owl:Class ;
+    rdfs:label "Shape feature"@en,
+        "Ознака форми"@uk ;
+    rdfs:subClassOf :Feature .
+
+:Specificity a owl:Class ;
+    rdfs:label "Specificity"@en,
+        "Специфічність"@uk ;
+    rdfs:subClassOf :ClassificationMetric .
+
+:SyntheticDataset a owl:Class ;
+    rdfs:label "Synthetic dataset"@en,
+        "Синтетичні дані"@uk ;
+    rdfs:subClassOf :Dataset .
+
+:TextureFeature a owl:Class ;
+    rdfs:label "Texture feature"@en,
+        "Текстурна ознака"@uk ;
+    rdfs:subClassOf :Feature .
+
+:ThresholdSegmentation a owl:Class ;
+    rdfs:label "Threshold segmentation"@en,
+        "Порогова сегментація"@uk ;
+    rdfs:subClassOf :Segmentation .
+
+:Tumor a owl:Class ;
+    rdfs:label "Tumor"@en,
+        "Пухлина"@uk ;
+    rdfs:subClassOf :Pathology .
+
+:UltrasoundExamination a owl:Class ;
+    rdfs:label "Ultrasound examination"@en,
+        "Ультразвукове дослідження"@uk ;
+    rdfs:subClassOf :Examination .
+
+:UltrasoundImage a owl:Class ;
+    rdfs:label "УЗД-зображення"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:hasValue :Mod_Ultrasound ;
+                        owl:onProperty :hasModality ] ) ] .
+
+:UnsupervisedLearning a owl:Class ;
+    rdfs:label "Unsupervised learning"@en,
+        "Навчання без учителя"@uk ;
+    rdfs:subClassOf :TrainingMethod .
+
+:ValidatedModel a owl:Class ;
+    rdfs:label "Валідована модель"@uk ;
+    rdfs:subClassOf :RecognitionModel ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :RecognitionModel [ a owl:Restriction ;
+                        owl:onProperty :validatedBy ;
+                        owl:someValuesFrom :Validation ] ) ] .
+
+:VisionTransformer a owl:Class ;
+    rdfs:label "Vision Transformer"@en,
+        "Vision Transformer"@uk ;
+    rdfs:subClassOf :DeepModel .
+
+:XRayImage a owl:Class ;
+    rdfs:label "Рентгенівське зображення"@uk ;
+    rdfs:subClassOf :MedicalImage ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :MedicalImage [ a owl:Restriction ;
+                        owl:hasValue :Mod_XRay ;
+                        owl:onProperty :hasModality ] ) ] .
+
+:affects a owl:ObjectProperty ;
+    rdfs:label "спотворює"@uk ;
+    rdfs:domain :DataBias ;
+    rdfs:range :Dataset .
+
+:age a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "вік"@uk ;
+    rdfs:domain :Patient ;
+    rdfs:range xsd:integer .
+
+:byValidation a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "отримано валідацією"@uk ;
+    rdfs:domain :EvaluationResult ;
+    rdfs:range :Validation .
+
+:containsAnnotation a owl:ObjectProperty ;
+    rdfs:label "містить анотацію"@uk ;
+    rdfs:domain :Dataset ;
+    rdfs:range :Annotation .
+
+:createdBy a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "створена лікарем"@uk ;
+    rdfs:domain :Annotation ;
+    rdfs:range :Physician .
+
+:datasetName a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "назва набору даних"@uk ;
+    rdfs:domain :Dataset ;
+    rdfs:range xsd:string .
+
+:diagnosisDate a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "дата діагнозу"@uk ;
+    rdfs:domain :Diagnosis ;
+    rdfs:range xsd:dateTime .
+
+:examDate a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "дата обстеження"@uk ;
+    rdfs:domain :Examination ;
+    rdfs:range xsd:dateTime .
+
+:extractsROI a owl:ObjectProperty ;
+    rdfs:label "виділяє область інтересу"@uk ;
+    rdfs:domain :Segmentation ;
+    rdfs:range :RegionOfInterest .
+
+:hasCondition a owl:ObjectProperty ;
+    rdfs:label "має стан"@uk ;
+    rdfs:domain :Patient ;
+    rdfs:range :HealthCondition .
+
+:hasFeature a owl:ObjectProperty ;
+    rdfs:label "має ознаку"@uk ;
+    rdfs:domain :RegionOfInterest ;
+    rdfs:range :Feature .
+
+:hasFormat a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "має формат"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range :StorageFormat .
+
+:heightPx a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "висота (пікс.)"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range xsd:integer .
+
+:identifies a owl:ObjectProperty ;
+    rdfs:label "визначає стан"@uk ;
+    rdfs:domain :Diagnosis ;
+    rdfs:range :HealthCondition .
+
+:imageCount a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "кількість зображень"@uk ;
+    rdfs:domain :Dataset ;
+    rdfs:range xsd:integer .
+
+:imageId a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "ідентифікатор зображення"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range xsd:string .
+
+:improves a owl:ObjectProperty ;
+    rdfs:label "покращує"@uk ;
+    rdfs:domain :Preprocessing ;
+    rdfs:range :MedicalImage .
+
+:isInputFor a owl:ObjectProperty ;
+    rdfs:label "є входом для"@uk ;
+    rdfs:domain :Feature ;
+    rdfs:range :PatternRecognition .
+
+:justifies a owl:ObjectProperty ;
+    rdfs:label "обґрунтовує"@uk ;
+    rdfs:domain :Diagnosis ;
+    rdfs:range :ClinicalDecision .
+
+:metricValue a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "значення метрики"@uk ;
+    rdfs:domain :EvaluationResult ;
+    rdfs:range xsd:decimal .
+
+:modelName a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "назва моделі"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range xsd:string .
+
+:modelVersion a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "версія моделі"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range xsd:string .
+
+:parameterCount a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "кількість параметрів"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range xsd:integer .
+
+:patientId a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "ідентифікатор пацієнта"@uk ;
+    rdfs:domain :Patient ;
+    rdfs:range xsd:string .
+
+:precedes a owl:ObjectProperty,
+        owl:TransitiveProperty ;
+    rdfs:label "передує"@uk ;
+    rdfs:domain :ImageProcessing ;
+    rdfs:range :ImageProcessing .
+
+:protects a owl:ObjectProperty ;
+    rdfs:label "захищає дані"@uk ;
+    rdfs:domain :PrivacyMeasure ;
+    rdfs:range :MedicalImage .
+
+:requires a owl:ObjectProperty ;
+    rdfs:label "вимагає"@uk ;
+    rdfs:domain :Regulation ;
+    rdfs:range :Validation .
+
+:sex a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "стать"@uk ;
+    rdfs:domain :Patient ;
+    rdfs:range xsd:string .
+
+:storedIn a owl:ObjectProperty ;
+    rdfs:label "зберігається в"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range :StorageSystem .
+
+:supportsDiagnosis a owl:ObjectProperty ;
+    rdfs:label "підтримує діагноз"@uk ;
+    rdfs:domain :Prediction ;
+    rdfs:range :Diagnosis .
+
+:trainedBy a owl:ObjectProperty ;
+    rdfs:label "навчена методом"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range :TrainingMethod .
+
+:usesMetric a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "використовує метрику"@uk ;
+    rdfs:domain :EvaluationResult ;
+    rdfs:range :QualityMetric .
+
+:widthPx a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "ширина (пікс.)"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range xsd:integer .
+
+:AUC a owl:Class ;
+    rdfs:label "AUC-ROC"@en,
+        "AUC-ROC"@uk ;
+    rdfs:subClassOf :ClassificationMetric .
+
+:Accuracy a owl:Class ;
+    rdfs:label "Accuracy"@en,
+        "Accuracy"@uk ;
+    rdfs:subClassOf :ClassificationMetric .
+
+:Anonymization a owl:Class ;
+    rdfs:label "Anonymization"@en,
+        "Анонімізація"@uk ;
+    rdfs:subClassOf :PrivacyMeasure .
+
+:CNN a owl:Class ;
+    rdfs:label "CNN"@en,
+        "Згорткова мережа (CNN)"@uk ;
+    rdfs:subClassOf :DeepModel .
+
+:CTExamination a owl:Class ;
+    rdfs:label "CT examination"@en,
+        "Комп'ютерна томографія"@uk ;
+    rdfs:subClassOf :Examination .
+
+:CertifiedModel a owl:Class ;
+    rdfs:label "Сертифікована модель"@uk ;
+    rdfs:subClassOf :RecognitionModel ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :RecognitionModel [ a owl:Restriction ;
+                        owl:onProperty :certifiedBy ;
+                        owl:someValuesFrom :Regulation ] ) ] .
+
+:ClassLabelAnnotation a owl:Class ;
+    rdfs:label "Class label annotation"@en,
+        "Мітка класу"@uk ;
+    rdfs:subClassOf :Annotation .
+
+:ClassificationTask a owl:Class ;
+    rdfs:label "Classification"@en,
+        "Класифікація"@uk ;
+    rdfs:subClassOf :PatternRecognition .
+
+:Dataset_ChestXray14 a :OpenDataset,
+        owl:NamedIndividual ;
+    rdfs:label "NIH ChestX-ray14"@uk ;
+    :datasetName "NIH ChestX-ray14"^^xsd:string ;
+    :imageCount 112120 .
+
+:Dataset_LUNA16 a :OpenDataset,
+        owl:NamedIndividual ;
+    rdfs:label "LUNA16"@uk ;
+    :datasetName "LUNA16"^^xsd:string .
+
+:Decision_001 a :Treatment,
+        owl:NamedIndividual ;
+    rdfs:label "Лікування"@uk .
+
+:DiceCoefficient a owl:Class ;
+    rdfs:label "Dice coefficient"@en,
+        "Коефіцієнт Дайса"@uk ;
+    rdfs:subClassOf :SegmentationMetric .
+
+:EUMDR a owl:Class ;
+    rdfs:label "EU MDR"@en,
+        "EU MDR"@uk ;
+    rdfs:subClassOf :Regulation .
+
+:EquipmentBias a owl:Class ;
+    rdfs:label "Equipment bias"@en,
+        "Упередженість за обладнанням"@uk ;
+    rdfs:subClassOf :DataBias .
+
+:ExternallyValidatedModel a owl:Class ;
+    rdfs:label "Модель із зовнішньою валідацією"@uk ;
+    rdfs:subClassOf :RecognitionModel ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( :RecognitionModel [ a owl:Restriction ;
+                        owl:onProperty :validatedBy ;
+                        owl:someValuesFrom :ExternalValidation ] ) ] .
+
+:GradCAM a owl:Class ;
+    rdfs:label "Grad-CAM"@en,
+        "Grad-CAM"@uk ;
+    rdfs:subClassOf :Explainability .
+
+:IntensityNormalization a owl:Class ;
+    rdfs:label "Intensity normalization"@en,
+        "Нормалізація інтенсивності"@uk ;
+    rdfs:subClassOf :Preprocessing .
+
+:Label_Norm a :PredictedClass,
+        owl:NamedIndividual ;
+    rdfs:label "Норма"@uk .
+
+:MRIExamination a owl:Class ;
+    rdfs:label "MRI examination"@en,
+        "Магнітно-резонансна томографія"@uk ;
+    rdfs:subClassOf :Examination .
+
+:Metric_AUC a :AUC,
+        owl:NamedIndividual ;
+    rdfs:label "AUC-ROC"@uk .
+
+:Metric_Accuracy a :Accuracy,
+        owl:NamedIndividual ;
+    rdfs:label "Accuracy"@uk .
+
+:Metric_Dice a :DiceCoefficient,
+        owl:NamedIndividual ;
+    rdfs:label "Коефіцієнт Дайса"@uk .
+
+:Mod_Dermoscopy a :Modality,
+        owl:NamedIndividual ;
+    rdfs:label "Дерматоскопія"@uk .
+
+:Mod_Histology a :Modality,
+        owl:NamedIndividual ;
+    rdfs:label "Гістологія"@uk .
+
+:Mod_Ultrasound a :Modality,
+        owl:NamedIndividual ;
+    rdfs:label "УЗД"@uk .
+
+:NeuralSegmentation a owl:Class ;
+    rdfs:label "Neural segmentation"@en,
+        "Нейромережева сегментація"@uk ;
+    rdfs:subClassOf :Segmentation .
+
+:NoiseReduction a owl:Class ;
+    rdfs:label "Noise reduction"@en,
+        "Зменшення шуму"@uk ;
+    rdfs:subClassOf :Preprocessing .
+
+:Pneumonia a owl:Class ;
+    rdfs:label "Pneumonia"@en,
+        "Пневмонія"@uk ;
+    rdfs:subClassOf :Pathology .
+
+:Prediction_001 a :Prediction,
+        owl:NamedIndividual ;
+    :confidence 0.96 ;
+    :hasPredictedClass :Label_Pathology ;
+    :outputOf :Model_CNN_v1 ;
+    :predictionFor :Image_002 ;
+    :supportsDiagnosis :Diagnosis_001 .
+
+:Proc_NeuralSegmentation_1 a :NeuralSegmentation,
+        owl:NamedIndividual .
+
+:Proc_NoiseReduction_1 a :NoiseReduction,
+        owl:NamedIndividual ;
+    :improves :Image_001 ;
+    :precedes :Proc_NeuralSegmentation_1 .
+
+:Radiologist a owl:Class ;
+    rdfs:label "Radiologist"@en,
+        "Лікар-радіолог"@uk ;
+    rdfs:subClassOf :Physician .
+
+:SVM a owl:Class ;
+    rdfs:label "SVM"@en,
+        "SVM"@uk ;
+    rdfs:subClassOf :ClassicalModel .
+
+:SegmentationMask a owl:Class ;
+    rdfs:label "Segmentation mask"@en,
+        "Маска сегментації"@uk ;
+    rdfs:subClassOf :Annotation .
+
+:SegmentationTask a owl:Class ;
+    rdfs:label "Semantic segmentation task"@en,
+        "Семантична сегментація (задача)"@uk ;
+    rdfs:subClassOf :PatternRecognition .
+
+:SupervisedLearning a owl:Class ;
+    rdfs:label "Supervised learning"@en,
+        "Навчання з учителем"@uk ;
+    rdfs:subClassOf :TrainingMethod .
+
+:Task_Segmentation a :SegmentationTask,
+        owl:NamedIndividual ;
+    rdfs:label "Сегментація"@uk .
+
+:TestSet a owl:Class ;
+    rdfs:label "Test set"@en,
+        "Тестова вибірка"@uk ;
+    rdfs:subClassOf :Dataset .
+
+:TestSetValidation a owl:Class ;
+    rdfs:label "Test set validation"@en,
+        "Валідація на тестовій вибірці"@uk ;
+    rdfs:subClassOf :Validation .
+
+:Training_SL_1 a :SupervisedLearning,
+        owl:NamedIndividual .
+
+:Training_TL_1 a :TransferLearning,
+        owl:NamedIndividual .
+
+:TransferLearning a owl:Class ;
+    rdfs:label "Transfer learning"@en,
+        "Перенесене навчання"@uk ;
+    rdfs:subClassOf :TrainingMethod .
+
+:Treatment a owl:Class ;
+    rdfs:label "Treatment"@en,
+        "Лікування"@uk ;
+    rdfs:subClassOf :ClinicalDecision .
+
+:UNet a owl:Class ;
+    rdfs:label "U-Net"@en,
+        "U-Net"@uk ;
+    rdfs:subClassOf :DeepModel .
+
+:ValidationSet a owl:Class ;
+    rdfs:label "Validation set"@en,
+        "Валідаційна вибірка"@uk ;
+    rdfs:subClassOf :Dataset .
+
+:XRayExamination a owl:Class ;
+    rdfs:label "X-ray examination"@en,
+        "Рентгенографія"@uk ;
+    rdfs:subClassOf :Examination .
+
+:certifies a owl:ObjectProperty ;
+    rdfs:label "сертифікує"@uk ;
+    rdfs:domain :Regulation ;
+    rdfs:range :RecognitionModel ;
+    owl:inverseOf :certifiedBy .
+
+:confidence a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "впевненість прогнозу"@uk ;
+    rdfs:domain :Prediction ;
+    rdfs:range xsd:decimal .
+
+:containedIn a owl:ObjectProperty ;
+    rdfs:label "входить до набору"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range :Dataset ;
+    owl:inverseOf :containsImage .
+
+:containsImage a owl:ObjectProperty ;
+    rdfs:label "містить зображення"@uk ;
+    rdfs:domain :Dataset ;
+    rdfs:range :MedicalImage ;
+    owl:inverseOf :containedIn .
+
+:establishedBy a owl:ObjectProperty ;
+    rdfs:label "встановлено лікарем"@uk ;
+    rdfs:domain :Diagnosis ;
+    rdfs:range :Physician ;
+    owl:inverseOf :establishes .
+
+:establishes a owl:ObjectProperty ;
+    rdfs:label "встановлює"@uk ;
+    rdfs:domain :Physician ;
+    rdfs:range :Diagnosis ;
+    owl:inverseOf :establishedBy .
+
+:explains a owl:ObjectProperty ;
+    rdfs:label "пояснює"@uk ;
+    rdfs:domain :Explainability ;
+    rdfs:range :Prediction ;
+    owl:inverseOf :explainedBy .
+
+:isAnonymized a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "анонімізовано"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range xsd:boolean .
+
+:ofModel a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "стосується моделі"@uk ;
+    rdfs:domain :EvaluationResult ;
+    rdfs:range :RecognitionModel .
+
+:orderedBy a owl:ObjectProperty ;
+    rdfs:label "призначене лікарем"@uk ;
+    rdfs:domain :Examination ;
+    rdfs:range :Physician ;
+    owl:inverseOf :orders .
+
+:orders a owl:ObjectProperty ;
+    rdfs:label "призначає"@uk ;
+    rdfs:domain :Physician ;
+    rdfs:range :Examination ;
+    owl:inverseOf :orderedBy .
+
+:outputs a owl:ObjectProperty ;
+    rdfs:label "видає"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range :Prediction ;
+    owl:inverseOf :outputOf .
+
+:performs a owl:ObjectProperty ;
+    rdfs:label "виконує"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range :PatternRecognition .
+
+:predictionFor a owl:ObjectProperty ;
+    rdfs:label "прогноз для зображення"@uk ;
+    rdfs:domain :Prediction ;
+    rdfs:range :MedicalImage .
+
+:produces a owl:ObjectProperty ;
+    rdfs:label "формує"@uk ;
+    rdfs:domain :Examination ;
+    rdfs:range :MedicalImage ;
+    owl:inverseOf :producedBy .
+
+:undergoes a owl:ObjectProperty ;
+    rdfs:label "проходить"@uk ;
+    rdfs:domain :Patient ;
+    rdfs:range :Examination ;
+    owl:inverseOf :performedOn .
+
+:usedToTrain a owl:ObjectProperty ;
+    rdfs:label "використовується для навчання"@uk ;
+    rdfs:domain :Dataset ;
+    rdfs:range :RecognitionModel ;
+    owl:inverseOf :trainedOn .
+
+:validates a owl:ObjectProperty ;
+    rdfs:label "перевіряє модель"@uk ;
+    rdfs:domain :Validation ;
+    rdfs:range :RecognitionModel ;
+    owl:inverseOf :validatedBy .
+
+:Annotation_001 a :SegmentationMask,
+        owl:NamedIndividual ;
+    rdfs:label "Маска сегментації 001"@uk ;
+    :createdBy :Radiologist_A .
+
+:Annotation_002 a :ClassLabelAnnotation,
+        owl:NamedIndividual ;
+    rdfs:label "Мітка класу 002"@uk ;
+    :createdBy :Radiologist_A .
+
+:Condition_Pneumonia_P002 a :Pneumonia,
+        owl:NamedIndividual ;
+    rdfs:label "Пневмонія (пацієнт 002)"@uk .
+
+:Dataset_LocalTrain a :TrainingSet,
+        owl:NamedIndividual ;
+    rdfs:label "Локальна навчальна вибірка"@uk ;
+    :containsAnnotation :Annotation_001,
+        :Annotation_002 ;
+    :containsImage :Image_001,
+        :Image_002,
+        :Image_003,
+        :Image_004 ;
+    :datasetName "Local training set"^^xsd:string ;
+    :imageCount 4 .
+
+:Diagnosis_001 a :Diagnosis,
+        owl:NamedIndividual ;
+    rdfs:label "Діагноз 001"@uk ;
+    :diagnosisDate "2026-03-13T00:00:00"^^xsd:dateTime ;
+    :identifies :Condition_Pneumonia_P002 ;
+    :justifies :Decision_001 .
+
+:Exam_001 a :CTExamination,
+        owl:NamedIndividual ;
+    rdfs:label "КТ-обстеження 001"@uk ;
+    :examDate "2026-03-10T00:00:00"^^xsd:dateTime ;
+    :produces :Image_001 .
+
+:Exam_002 a :XRayExamination,
+        owl:NamedIndividual ;
+    rdfs:label "Рентгенографія 002"@uk ;
+    :examDate "2026-03-12T00:00:00"^^xsd:dateTime ;
+    :produces :Image_002,
+        :Image_004 .
+
+:Exam_003 a :MRIExamination,
+        owl:NamedIndividual ;
+    rdfs:label "МРТ-обстеження 003"@uk ;
+    :examDate "2026-03-15T00:00:00"^^xsd:dateTime ;
+    :produces :Image_003 .
+
+:ExternalValidation a owl:Class ;
+    rdfs:label "External validation"@en,
+        "Зовнішня валідація"@uk ;
+    rdfs:subClassOf :Validation .
+
+:Mod_CT a :Modality,
+        owl:NamedIndividual ;
+    rdfs:label "КТ"@uk .
+
+:Mod_MRI a :Modality,
+        owl:NamedIndividual ;
+    rdfs:label "МРТ"@uk .
+
+:Model_SVM_baseline a :SVM,
+        owl:NamedIndividual ;
+    rdfs:label "SVM (базова)"@uk ;
+    :modelName "SVM-baseline"^^xsd:string ;
+    :performs :Task_Classification ;
+    :trainedOn :Dataset_LocalTrain .
+
+:OpenDataset a owl:Class ;
+    rdfs:label "Open dataset"@en,
+        "Відкритий набір даних"@uk ;
+    rdfs:subClassOf :Dataset .
+
+:Radiologist_A a :Radiologist,
+        owl:NamedIndividual ;
+    rdfs:label "Лікар-радіолог А"@uk ;
+    :establishes :Diagnosis_001 ;
+    :orders :Exam_001,
+        :Exam_002,
+        :Exam_003 .
+
+:Task_Classification a :ClassificationTask,
+        owl:NamedIndividual ;
+    rdfs:label "Класифікація"@uk .
+
+:TrainingSet a owl:Class ;
+    rdfs:label "Training set"@en,
+        "Навчальна вибірка"@uk ;
+    rdfs:subClassOf :Dataset .
+
+:Validation_External_1 a :ExternalValidation,
+        owl:NamedIndividual ;
+    rdfs:label "Зовнішня валідація 1"@uk ;
+    :validates :Model_CNN_v1 .
+
+:Validation_Test_1 a :TestSetValidation,
+        owl:NamedIndividual ;
+    rdfs:label "Валідація на тесті 1"@uk ;
+    :validates :Model_SVM_baseline,
+        :Model_UNet_v1 .
+
+:annotates a owl:ObjectProperty ;
+    rdfs:label "описує зображення"@uk ;
+    rdfs:domain :Annotation ;
+    rdfs:range :MedicalImage ;
+    owl:inverseOf :hasAnnotation .
+
+:certifiedBy a owl:ObjectProperty ;
+    rdfs:label "сертифікована за"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range :Regulation ;
+    owl:inverseOf :certifies .
+
+:explainedBy a owl:ObjectProperty ;
+    rdfs:label "пояснюється"@uk ;
+    rdfs:domain :Prediction ;
+    rdfs:range :Explainability ;
+    owl:inverseOf :explains .
+
+:hasAnnotation a owl:ObjectProperty ;
+    rdfs:label "має анотацію"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range :Annotation ;
+    owl:inverseOf :annotates .
+
+:hasPredictedClass a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "має клас результату"@uk ;
+    rdfs:domain :Prediction ;
+    rdfs:range :PredictedClass .
+
+:outputOf a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "видано моделлю"@uk ;
+    rdfs:domain :Prediction ;
+    rdfs:range :RecognitionModel ;
+    owl:inverseOf :outputs .
+
+:performedOn a owl:ObjectProperty ;
+    rdfs:label "проводиться пацієнту"@uk ;
+    rdfs:domain :Examination ;
+    rdfs:range :Patient ;
+    owl:inverseOf :undergoes .
+
+:producedBy a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "сформоване обстеженням"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range :Examination ;
+    owl:inverseOf :produces .
+
+:trainedOn a owl:ObjectProperty ;
+    rdfs:label "навчена на"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range :Dataset ;
+    owl:inverseOf :usedToTrain .
+
+:ClassicalModel a owl:Class ;
+    rdfs:label "Classical model"@en,
+        "Класична модель"@uk ;
+    rdfs:subClassOf :RecognitionModel ;
+    owl:disjointWith :DeepModel .
+
+:ErrorType a owl:Class ;
+    rdfs:label "Error type"@en,
+        "Тип помилки"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Image_002 a :MedicalImage,
+        owl:NamedIndividual ;
+    :hasAnnotation :Annotation_002 ;
+    :hasFormat :DICOM ;
+    :hasModality :Mod_XRay ;
+    :heightPx 1024 ;
+    :imageId "Image_002"^^xsd:string ;
+    :isAnonymized false ;
+    :storedIn :PACS_Main ;
+    :widthPx 1024 .
+
+:Image_003 a :MedicalImage,
+        owl:NamedIndividual ;
+    :hasFormat :DICOM ;
+    :hasModality :Mod_MRI ;
+    :heightPx 256 ;
+    :imageId "Image_003"^^xsd:string ;
+    :isAnonymized true ;
+    :storedIn :PACS_Main ;
+    :widthPx 256 .
+
+:Label_Pathology a :PredictedClass,
+        owl:NamedIndividual ;
+    rdfs:label "Патологія"@uk .
+
+:Mod_XRay a :Modality,
+        owl:NamedIndividual ;
+    rdfs:label "Рентген"@uk .
+
+:Model_UNet_v1 a :UNet,
+        owl:NamedIndividual ;
+    rdfs:label "U-Net v1"@uk ;
+    :modelName "UNet-lung"^^xsd:string ;
+    :modelVersion "1.0"^^xsd:string ;
+    :performs :Task_Segmentation ;
+    :trainedBy :Training_SL_1 ;
+    :trainedOn :Dataset_LUNA16 .
+
+:Person a owl:Class ;
+    rdfs:label "Person"@en,
+        "Особа"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:RegionOfInterest a owl:Class ;
+    rdfs:label "Region of interest"@en,
+        "Область інтересу (ROI)"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:SegmentationMetric a owl:Class ;
+    rdfs:label "Segmentation metric"@en,
+        "Метрика сегментації"@uk ;
+    rdfs:subClassOf :QualityMetric .
+
+:StorageFormat a owl:Class ;
+    rdfs:label "Storage format"@en,
+        "Формат зберігання"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:StorageSystem a owl:Class ;
+    rdfs:label "Storage system"@en,
+        "Система зберігання"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:validatedBy a owl:ObjectProperty ;
+    rdfs:label "перевірена валідацією"@uk ;
+    rdfs:domain :RecognitionModel ;
+    rdfs:range :Validation ;
+    owl:inverseOf :validates .
+
+:DICOM a :StorageFormat,
+        owl:NamedIndividual ;
+    rdfs:label "Формат DICOM"@uk .
+
+:DeepModel a owl:Class ;
+    rdfs:label "Deep model"@en,
+        "Глибинна модель"@uk ;
+    rdfs:subClassOf :RecognitionModel .
+
+:Image_004 a :MedicalImage,
+        owl:NamedIndividual ;
+    :hasFormat :DICOM ;
+    :hasModality :Mod_XRay ;
+    :heightPx 1024 ;
+    :imageId "Image_004"^^xsd:string ;
+    :isAnonymized true ;
+    :storedIn :PACS_Main ;
+    :widthPx 1024 .
+
+:PACS_Main a :StorageSystem,
+        owl:NamedIndividual ;
+    rdfs:label "Система PACS"@uk .
+
+:PrivacyMeasure a owl:Class ;
+    rdfs:label "Privacy measure"@en,
+        "Захист конфіденційності"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:QualityMetric a owl:Class ;
+    rdfs:label "Quality metric"@en,
+        "Метрика якості"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:ClinicalDecision a owl:Class ;
+    rdfs:label "Clinical decision"@en,
+        "Клінічне рішення"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:DataBias a owl:Class ;
+    rdfs:label "Data bias"@en,
+        "Упередженість даних"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:HealthCondition a owl:Class ;
+    rdfs:label "Health condition"@en,
+        "Стан здоров'я"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:ImageProcessing a owl:Class ;
+    rdfs:label "Image processing"@en,
+        "Обробка зображень"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Image_001 a :MedicalImage,
+        owl:NamedIndividual ;
+    :hasAnnotation :Annotation_001 ;
+    :hasFormat :DICOM ;
+    :hasModality :Mod_CT ;
+    :heightPx 512 ;
+    :imageId "Image_001"^^xsd:string ;
+    :isAnonymized true ;
+    :storedIn :PACS_Main ;
+    :widthPx 512 .
+
+:Model_CNN_v1 a :CNN,
+        owl:NamedIndividual ;
+    rdfs:label "CNN v1"@uk ;
+    :modelName "CNN-chest"^^xsd:string ;
+    :modelVersion "1.0"^^xsd:string ;
+    :parameterCount 11000000 ;
+    :performs :Task_Classification ;
+    :trainedBy :Training_TL_1 ;
+    :trainedOn :Dataset_ChestXray14 .
+
+:PredictedClass a owl:Class ;
+    rdfs:label "Predicted class"@en,
+        "Клас результату"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Segmentation a owl:Class ;
+    rdfs:label "Segmentation"@en,
+        "Сегментація"@uk ;
+    rdfs:subClassOf :ImageProcessing .
+
+:ClassificationMetric a owl:Class ;
+    rdfs:label "Classification metric"@en,
+        "Метрика класифікації"@uk ;
+    rdfs:subClassOf :QualityMetric ;
+    owl:disjointWith :SegmentationMetric .
+
+:Explainability a owl:Class ;
+    rdfs:label "Explainability"@en,
+        "Пояснюваність"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Pathology a owl:Class ;
+    rdfs:label "Pathology"@en,
+        "Патологія"@uk ;
+    rdfs:subClassOf :HealthCondition .
+
+:Preprocessing a owl:Class ;
+    rdfs:label "Preprocessing"@en,
+        "Попередня обробка"@uk ;
+    rdfs:subClassOf :ImageProcessing ;
+    owl:disjointWith :Segmentation .
+
+:TrainingMethod a owl:Class ;
+    rdfs:label "Training method"@en,
+        "Метод навчання"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Feature a owl:Class ;
+    rdfs:label "Feature"@en,
+        "Ознака"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:PatternRecognition a owl:Class ;
+    rdfs:label "Pattern recognition"@en,
+        "Розпізнавання образів"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Physician a owl:Class ;
+    rdfs:label "Physician"@en,
+        "Лікар"@uk ;
+    rdfs:subClassOf :Person .
+
+:Regulation a owl:Class ;
+    rdfs:label "Regulation"@en,
+        "Регулювання"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:hasModality a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "має модальність"@uk ;
+    rdfs:domain :MedicalImage ;
+    rdfs:range :Modality .
+
+:Diagnosis a owl:Class ;
+    rdfs:label "Diagnosis"@en,
+        "Діагноз"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:EvaluationResult a owl:Class ;
+    rdfs:label "Evaluation result"@en,
+        "Результат оцінювання"@uk ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass :RecognitionModel ;
+            owl:onProperty :ofModel ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        owl:Thing .
+
+:Annotation a owl:Class ;
+    rdfs:label "Annotation"@en,
+        "Анотація (розмітка)"@uk ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass :MedicalImage ;
+            owl:onProperty :annotates ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        owl:Thing .
+
+:Modality a owl:Class ;
+    rdfs:label "Modality"@en,
+        "Модальність"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Patient a owl:Class ;
+    rdfs:label "Patient"@en,
+        "Пацієнт"@uk ;
+    rdfs:subClassOf :Person ;
+    owl:disjointWith :Physician .
+
+:Validation a owl:Class ;
+    rdfs:label "Validation"@en,
+        "Валідація"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Examination a owl:Class ;
+    rdfs:label "Examination"@en,
+        "Обстеження"@uk ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass :Patient ;
+            owl:onProperty :performedOn ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        owl:Thing .
+
+:Dataset a owl:Class ;
+    rdfs:label "Dataset"@en,
+        "Набір даних"@uk ;
+    rdfs:subClassOf owl:Thing .
+
+:Prediction a owl:Class ;
+    rdfs:label "Prediction"@en,
+        "Прогноз"@uk ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass :PredictedClass ;
+            owl:onProperty :hasPredictedClass ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass :RecognitionModel ;
+            owl:onProperty :outputOf ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass :MedicalImage ;
+            owl:onProperty :predictionFor ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        owl:Thing .
+
+:RecognitionModel a owl:Class ;
+    rdfs:label "Recognition model"@en,
+        "Модель розпізнавання"@uk ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty :trainedOn ;
+            owl:someValuesFrom :Dataset ],
+        [ a owl:Restriction ;
+            owl:onProperty :performs ;
+            owl:someValuesFrom :PatternRecognition ],
+        owl:Thing .
+
+:MedicalImage a owl:Class ;
+    rdfs:label "Medical image"@en,
+        "Медичне зображення"@uk ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass :Examination ;
+            owl:onProperty :producedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onClass :Modality ;
+            owl:onProperty :hasModality ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        owl:Thing .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :TrainingSet :ValidationSet :TestSet ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Person :HealthCondition :Examination :Diagnosis :ClinicalDecision :Modality :MedicalImage :StorageFormat :StorageSystem :Dataset :Annotation :ImageProcessing :RegionOfInterest :Feature :PatternRecognition :RecognitionModel :TrainingMethod :PredictedClass :Prediction :QualityMetric :ErrorType :Validation :EvaluationResult :PrivacyMeasure :Explainability :DataBias :Regulation ) .
+

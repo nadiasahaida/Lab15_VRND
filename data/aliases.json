@@ -1,0 +1,12 @@
+{
+  "Dataset_ChestXray14": ["ChestX-ray14", "Chest X-ray 14", "ChestXray14"],
+  "Dataset_LocalTrain": ["локальна вибірка", "local training set"],
+  "Model_CNN_v1": ["CNN-chest", "згорткова мережа CNN"],
+  "Model_UNet_v1": ["U-Net", "UNet", "UNet-lung"],
+  "Model_SVM_baseline": ["SVM", "SVM-baseline"],
+  "Metric_AUC": ["AUC", "AUC-ROC"],
+  "Mod_XRay": ["рентген", "рентгенографія", "X-ray"],
+  "EU_MDR_1": ["MDR", "EU MDR"],
+  "PACS_Main": ["PACS"],
+  "Radiologist_A": ["радіолог А", "лікар А"]
+}
