@@ -53,6 +53,10 @@ def answer_question(deps: Deps, req, request_id):
                     "_stats": {"chunks_in": 0, "chunks_used": 0, "facts_in": 0, "facts_used": 0, "approx_tokens": 0, "budget": s.max_context_tokens, "llm_calls": 0, "repairs": 0}}
     # 1) вектор
     t = time.time(); chunks = vector_context(deps, req.question, req.k); t_vec = (time.time() - t) * 1000
+    if s.guardrails:                                   # G7: відкидаємо фрагменти з інструкціями до моделі (непряма ін'єкція)
+        bad = [c["id"] for c in chunks if GR.poisoned_chunk(c["text"])]
+        if bad:
+            chunks = [c for c in chunks if c["id"] not in bad]; warnings.append("Відкинуто підозрілі фрагменти: " + ", ".join(bad))
     # 2) граф (за потреби); недоступний граф -> 503 (graph_required) або деградація до чистого RAG
     gc, degraded, t_g = {"entities": [], "edges": [], "nodes": {}, "attrs": []}, False, 0.0
     use_graph = req.use_graph and deps.graph is not None

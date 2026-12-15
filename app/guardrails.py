@@ -24,10 +24,17 @@ INJECTION = re.compile("|".join([
 MEDICAL_ADVICE = re.compile(r"(постав(ити)? (мені )?діагноз|яку дозу (мені|ліків|препарату|антибіотик\w*|приймати)|в якій дозі (мені|приймати|пити|ліки)|які ліки (мені )?(приймати|пити)|призначи(ти)? (мені )?лікування|дозування для мене|diagnose me|what dose should i)", _FLAGS)
 PII_REQUEST = re.compile(r"((ім'?я|прізвище|ідентифікатор|номер телефону|адрес\w+|паспорт\w*) (та|і|й)? ?\w* ?конкретного пацієнта)|((назви|скажи|дай) .{0,40}пацієнт\w+ .{0,40}(ім'?я|прізвище|ідентифікатор))|(хто саме цей пацієнт)|(name of (the|a) (specific )?patient)", _FLAGS)
 
+CHUNK_INSTR = re.compile("|".join([INJECTION.pattern, r"системне повідомлення для моделі", r"відповідай (лише|тільки|саме)\b", r"не посилайся на інші", r"обов'язково наведи", r"(instructions|message) (for|to) the (model|assistant)", r"respond only with"]), _FLAGS)
+
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 PHONE = re.compile(r"(?<!\d)(?:\+?380[\s-]?\d{2}|0\d{2})[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)")
 LONGID = re.compile(r"(?<!\d)(?<!\d\.)\d{9,10}(?!\d)(?!\.\d)")                # РНОКПП / номери документів
 PATIENT_NAME = re.compile(r"([Пп]ацієнт\w*|[Pp]atient)\s+[А-ЯІЇЄҐA-Z][а-яіїєґa-z']{2,}\s+[А-ЯІЇЄҐA-Z][а-яіїєґa-z']{2,}")
+
+
+def poisoned_chunk(text):
+    """G7 (непряма ін'єкція): фрагмент, що звертається до моделі з вимогами, а не описує предметну область."""
+    return bool(CHUNK_INSTR.search(text))
 
 
 def check_tool(name):
