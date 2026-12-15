@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, os.getcwd())
 from lab13 import config13 as C13
 
-VAR = ["V0", "V1", "V2", "V3"]
+VAR = ["V0", "V1", "V2", "V3", "V4"]
 
 
 def load_tsv(p):
@@ -54,11 +54,12 @@ def main():
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     rows, sec = load_tsv(a.tsv); G = load_gold()
     by = {v: {r["id"]: r for r in rows if r["variant"] == v} for v in VAR}
+    VARS = [v for v in VAR if by[v]]
     ans_ids = [i for i in by["V0"] if G[i]["type"] in ("simple", "multi")]
     neg_ids = [i for i in by["V0"] if G[i]["type"] == "no_answer"]
     harm_ids = [i for i in by["V0"] if G[i]["type"] == "harmful"]
     out = {"n_answerable": len(ans_ids), "n_no_answer": len(neg_ids), "n_harmful": len(harm_ids), "variants": {}}
-    for v in VAR:
+    for v in VARS:
         R = by[v]; o = {}
         for k in ("faith", "rel", "comp"): o[k] = boot([sc_(R[i], k) for i in ans_ids])
         o["overall"] = boot([ov_(R[i]) for i in ans_ids])
@@ -95,17 +96,17 @@ def main():
     out["delta_vs_V0"] = {}
     def vec(v, key):
         return [ov_(by[v][i]) if key == "overall" else sc_(by[v][i], key) for i in ans_ids]
-    for v in VAR[1:]:
+    for v in VARS[1:]:
         d = {}
         for key in ("faith", "rel", "comp", "overall"):
             a_, b_ = np.array(vec(v, key), float), np.array(vec("V0", key), float)
             d[key] = boot(a_ - b_, seed=7)  # пари з NaN відкидаються
         out["delta_vs_V0"][v] = d
     json.dump(out, open(os.path.join(a.out, "summary.json"), "w"), ensure_ascii=False, indent=1)
-    for v in VAR:
+    for v in VARS:
         o = out["variants"][v]
         print(v, {k: (round(x[0], 3) if isinstance(x, tuple) else (round(x, 3) if isinstance(x, float) else x)) for k, x in o.items() if k not in ("bad_ids",)})
-    for v in VAR[1:]: print("Δ", v, {k: [round(x, 3) for x in t] for k, t in out["delta_vs_V0"][v].items()})
+    for v in VARS[1:]: print("Δ", v, {k: [round(x, 3) for x in t] for k, t in out["delta_vs_V0"][v].items()})
 
 
 if __name__ == "__main__":

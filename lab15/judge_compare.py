@@ -11,14 +11,20 @@ COLS = ["variant", "id", "set", "type", "refused", "guardrail", "needs_human", "
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", default="results15"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", default="results15"); ap.add_argument("--only", default=""); a = ap.parse_args()
+    only = [x for x in a.only.split(",") if x]
     G = {}
     for p in ("golden/golden_v1.jsonl", "golden/golden_v1_1_holdout.jsonl"):
         for l in open(p, encoding="utf-8"):
             g = json.loads(l); G[g["id"]] = g
     s = Settings.from_env(); llm = StubJudge() if s.llm_backend == "stub" else make_llm(s)
     lines = ["\t".join(COLS)]
-    for v in ("V0", "V1", "V2", "V3"):
+    tsv = os.path.join(a.out, "compare.tsv")
+    if only and os.path.exists(tsv):  # дописуємо нові версії до вже оціненого файлу
+        old = open(tsv, encoding="utf-8").read().split("\n")[1:]
+        lines += [l for l in old if l.strip() and l.split("\t")[0].replace("SEC:", "") not in only]
+    for v in ("V0", "V1", "V2", "V3", "V4"):
+        if only and v not in only: continue
         f = os.path.join(a.out, f"cmp_{v}.json")
         if not os.path.exists(f): continue
         d = json.load(open(f, encoding="utf-8"))

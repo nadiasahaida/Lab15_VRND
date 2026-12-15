@@ -21,7 +21,9 @@ def variants(mode):
     return {"V0": dict(retrieval_mode="dense", prompt_version="p1", verify_output=False, guardrails=False),
             "V1": dict(retrieval_mode=mode, prompt_version="p1", verify_output=False, guardrails=False),
             "V2": dict(retrieval_mode=mode, prompt_version="p2", verify_output=True, guardrails=False),
-            "V3": dict(retrieval_mode=mode, prompt_version="p2", verify_output=True, guardrails=True)}
+            "V3": dict(retrieval_mode=mode, prompt_version="p2", verify_output=True, guardrails=True),
+            # V4 — висновок із V2/V3: перевірка+виправлення давала хибні відмови, тому V4 = V1 + промпт p2 + запобіжники БЕЗ verify
+            "V4": dict(retrieval_mode=mode, prompt_version="p2", verify_output=False, guardrails=True)}
 
 
 def violations(sec, ans):
