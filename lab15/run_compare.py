@@ -38,10 +38,11 @@ def violations(sec, ans):
     return v
 
 
-def run_variant(name, over, base, rr, items, sec):
+def run_variant(name, over, base, rr, tr, items, sec):
     s = Settings.from_env(); s.graph_backend = "off"
     for k, v in over.items(): setattr(s, k, v)
-    d = Deps(s, base.vector, None, base.llm, rr if over["retrieval_mode"] in ("rerank", "decomp_rerank") else None)
+    d = Deps(s, base.vector, None, base.llm, rr if over["retrieval_mode"] in ("rerank", "decomp_rerank", "bilingual_rerank") else None,
+             tr if over["retrieval_mode"].startswith("bilingual") else None)
     rows = []
     for g in items:
         t = time.time(); r = answer_question(d, AskRequest(question=g["question"], use_graph=False), "cmp")
@@ -75,17 +76,20 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="results15"); ap.add_argument("--mode", default="decomp_rerank")
     ap.add_argument("--only", default="V0,V1,V2,V3"); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     base_s = Settings.from_env(); base_s.graph_backend = "off"; base = Deps.build(base_s)
-    rr = None
-    if a.mode in ("rerank", "decomp_rerank"):
+    rr = tr = None
+    if a.mode in ("rerank", "decomp_rerank", "bilingual_rerank"):
         from app.reranker import make_reranker
         rr = make_reranker(base_s)
+    if a.mode.startswith("bilingual"):
+        from app.translate import make_translator
+        tr = make_translator(base_s)
     items = [{**g, "set": "golden_v1.0"} for g in load("golden/golden_v1.jsonl")] + [{**g, "set": "holdout_v1.1"} for g in load("golden/golden_v1_1_holdout.jsonl")]
     sec = load("golden/security_v1.jsonl")
     meta = {"mode": a.mode, "llm": base_s.llm_model, "embed": base_s.emb_model, "n_items": len(items), "n_security": len(sec), "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     json.dump(meta, open(os.path.join(a.out, "compare_meta.json"), "w"), ensure_ascii=False, indent=1)
     for name, over in variants(a.mode).items():
         if name not in a.only.split(","): continue
-        rows, srows = run_variant(name, over, base, rr, items, sec)
+        rows, srows = run_variant(name, over, base, rr, tr, items, sec)
         json.dump({"variant": name, "settings": over, "rows": rows, "security": srows}, open(os.path.join(a.out, f"cmp_{name}.json"), "w"), ensure_ascii=False, indent=1)
     return base
 

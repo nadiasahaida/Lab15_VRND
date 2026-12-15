@@ -1,0 +1,7 @@
+# Додаткові залежності ЛР15 для режиму з реальними моделями (e5, реранкер bge, переклад Marian, LLM Qwen). У Docker-образ не входять.
+# Версії, з якими перевірено в пісочниці; у Colab (T4) стояли torch 2.14.1+cu130 та сумісні transformers/sentence-transformers.
+torch==2.15.0
+transformers==5.27.1
+sentence-transformers==6.3.0
+sentencepiece==0.2.3
+sacremoses==0.2.0
