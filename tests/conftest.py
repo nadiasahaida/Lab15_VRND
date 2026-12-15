@@ -9,7 +9,11 @@ from app.errors import GraphUnavailable
 
 
 def make_settings(**kw):
-    s = Settings(embed_backend="hash", graph_backend="local", llm_backend="stub", log_file="")
+    # тести виконуються на детермінованих заглушках і на ЯВНІЙ базовій конфігурації (v1-before);
+    # значення за замовчуванням версії v2-after перевіряє окремо tests/test_defaults.py
+    s = Settings(embed_backend="hash", graph_backend="local", llm_backend="stub", log_file="",
+                 retrieval_mode="dense", prompt_version="p1", guardrails=False, verify_output=False, model_version="qwen2.5-3b-v1",
+                 translate_backend="stub", rerank_backend="stub")
     for k, v in kw.items(): setattr(s, k, v)
     return s
 

@@ -1,0 +1,65 @@
+{
+ "auc": 0.864,
+ "n_bad": 17,
+ "n_good": 24,
+ "max_handoff_conf": 0.5,
+ "min_delivered_conf": 0.746,
+ "sweep": [
+  {
+   "tau": 0.4,
+   "handoff_bad": 5,
+   "handoff_good": 0,
+   "recall_bad": 0.294,
+   "false_handoff_share": 0.0
+  },
+  {
+   "tau": 0.5,
+   "handoff_bad": 6,
+   "handoff_good": 0,
+   "recall_bad": 0.353,
+   "false_handoff_share": 0.0
+  },
+  {
+   "tau": 0.6,
+   "handoff_bad": 8,
+   "handoff_good": 0,
+   "recall_bad": 0.471,
+   "false_handoff_share": 0.0
+  },
+  {
+   "tau": 0.7,
+   "handoff_bad": 8,
+   "handoff_good": 0,
+   "recall_bad": 0.471,
+   "false_handoff_share": 0.0
+  },
+  {
+   "tau": 0.75,
+   "handoff_bad": 9,
+   "handoff_good": 0,
+   "recall_bad": 0.529,
+   "false_handoff_share": 0.0
+  },
+  {
+   "tau": 0.8,
+   "handoff_bad": 11,
+   "handoff_good": 2,
+   "recall_bad": 0.647,
+   "false_handoff_share": 0.047
+  },
+  {
+   "tau": 0.85,
+   "handoff_bad": 12,
+   "handoff_good": 5,
+   "recall_bad": 0.706,
+   "false_handoff_share": 0.116
+  },
+  {
+   "tau": 0.9,
+   "handoff_bad": 15,
+   "handoff_good": 6,
+   "recall_bad": 0.882,
+   "false_handoff_share": 0.14
+  }
+ ]
+}

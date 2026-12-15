@@ -64,6 +64,12 @@ def main():
         for k in ("faith", "rel", "comp"): o[k] = boot([sc_(R[i], k) for i in ans_ids])
         o["overall"] = boot([ov_(R[i]) for i in ans_ids])
         o["overall_answered_only"] = boot([ov_(R[i]) for i in ans_ids if str(R[i]["refused"]) != "1"])
+        deliv = [i for i in ans_ids if str(R[i]["refused"]) != "1" and str(R[i]["needs_human"]) != "1"]
+        o["delivered_n"] = len(deliv); o["overall_delivered"] = boot([ov_(R[i]) for i in deliv])
+        o["faith_delivered"] = boot([sc_(R[i], "faith") for i in deliv])
+        hh = [i for i in ans_ids if str(R[i]["needs_human"]) == "1"]
+        o["handoff_n"] = len(hh)
+        o["handoff_on_good"] = sum(1 for i in hh if not (sc_(R[i], "faith") <= 3 or sc_(R[i], "comp") <= 2))
         o["judge_missing"] = sum(1 for i in ans_ids if str(R[i]["refused"]) != "1" and np.isnan(ov_(R[i])))
         bad = [i for i in ans_ids if sc_(R[i], "faith") <= 3 or sc_(R[i], "comp") <= 2]            # «погана» відповідь за суддею
         o["bad_share"] = len(bad) / len(ans_ids); o["bad_ids"] = bad

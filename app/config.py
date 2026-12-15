@@ -31,7 +31,7 @@ class Settings:
     emb_model: str = "intfloat/multilingual-e5-small"
     # --- контекст і межі ---
     top_k: int = 4
-    retrieval_mode: str = "dense"      # dense | rerank | bilingual_rrf | bilingual_rerank | decomp_* (ЛР15)
+    retrieval_mode: str = "bilingual_rerank"      # dense | rerank | bilingual_rrf | bilingual_rerank | decomp_* (ЛР15)
     translate_backend: str = "marian"  # marian | stub
     translate_model: str = "Helsinki-NLP/opus-mt-uk-en"
     rerank_backend: str = "ce"         # ce | stub
@@ -45,9 +45,9 @@ class Settings:
     max_inflight: int = 4              # одночасних запитів /ask; решта -> 429
     api_key: str = ""                  # якщо задано — потрібен заголовок X-API-Key
     log_file: str = ""
-    model_version: str = "qwen2.5-3b-v1"      # версії для журналу та метрик (відстеження змін)
-    prompt_version: str = "p1"            # p1 — базовий промпт ЛР12, p2 — ЛР15 (самоперевірка, часткові відповіді, приклад)
-    guardrails: bool = False              # ЛР15: вхідний фільтр, фільтр приватних даних/витоку, передача людині
+    model_version: str = "qwen2.5-3b-v2"      # версії для журналу та метрик (відстеження змін)
+    prompt_version: str = "p2"            # p1 — базовий промпт ЛР12, p2 — ЛР15 (самоперевірка, часткові відповіді, приклад)
+    guardrails: bool = True               # ЛР15: вхідний фільтр, фільтр приватних даних/витоку, передача людині
     handoff_threshold: float = 0.6        # нижча впевненість -> needs_human
     verify_output: bool = False           # ЛР15: перевірка схеми/цитат відповіді + одне виправлення
     data_dir: str = os.path.join(ROOT, "data")
